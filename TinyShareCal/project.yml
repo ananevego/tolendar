@@ -1,0 +1,75 @@
+name: TinyShareCal
+options:
+  bundleIdPrefix: com.tinysharecal
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift.git
+    from: "2.0.0"
+
+targets:
+  TinyShareCal:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TinyShareCalApp.swift
+      - path: Models
+      - path: Services
+      - path: Views
+      - path: Assets.xcassets
+    dependencies:
+      - package: Supabase
+        product: Supabase
+      - target: TinyShareCalWidget
+    settings:
+      base:
+        PRODUCT_NAME: "TinyShareCal"
+        PRODUCT_BUNDLE_IDENTIFIER: "com.tinysharecal.app"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: "TinyShareCal"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+        SWIFT_VERSION: "5.0"
+        SUPPORTED_PLATFORMS: "iphonesimulator iphoneos"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: "2PYC8763R3"
+
+  TinyShareCalWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TinyShareCalWidget
+      - path: Models/Theme.swift
+      - path: Models/SupabaseConfig.swift
+      - path: Models/Profile.swift
+    info:
+      path: TinyShareCalWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "Календарь"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: "com.apple.widgetkit-extension"
+    settings:
+      base:
+        PRODUCT_NAME: "TinyShareCalWidget"
+        PRODUCT_BUNDLE_IDENTIFIER: "com.tinysharecal.app.widget"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        SUPPORTED_PLATFORMS: "iphonesimulator iphoneos"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: "2PYC8763R3"

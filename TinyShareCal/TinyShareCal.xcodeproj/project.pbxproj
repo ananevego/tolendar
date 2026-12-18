@@ -1,0 +1,562 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01F8882564BB71F95D7D572A /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C20B64EAAD61AA313B6E1E /* OnboardingView.swift */; };
+		05E279F641464FCF8526C33D /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DA849B1A2648468269A0EE /* CalendarView.swift */; };
+		14D07D1590E12B5D65E05A89 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A4CC8907459DBE24530C6D /* Event.swift */; };
+		186BAD57CD397837F6F97594 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01D1487EF70D52A6C25FDDC6 /* Assets.xcassets */; };
+		2FA40C8575B54C1C02FAD1D9 /* TinyShareCalWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9615B170F7B4DE0638069E5E /* TinyShareCalWidget.swift */; };
+		32E3A11E6C97DB0BD608D8E4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E2FBBFCAC10BEB49776360 /* SettingsView.swift */; };
+		40E30B01FB5329B5B81EB8DE /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A2A5E2148DE7E1EB7629B2 /* Profile.swift */; };
+		7D9A009FAC35827EFE8E9DC8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C6FCC2D3E83C4C09FF8851 /* Theme.swift */; };
+		82D3722E06AB0F16C6953156 /* SupabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6A5E47990E91416F4CCADD9 /* SupabaseManager.swift */; };
+		A4D1F798BDA7349E7EEF10A1 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 671E70246AB72EA7BFBAC11D /* SupabaseConfig.swift */; };
+		A5CEF1A5F999F16E3CCF0A3B /* AddEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D2EB9552F5BFF37BF2BC4F /* AddEventView.swift */; };
+		AE409597514833B7F825AD62 /* TinyShareCalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0F5E3FF4639D6CB6327F461 /* TinyShareCalApp.swift */; };
+		DC72B1C1A8B7CD07C07CB959 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D25EA70B1E8CE9F8C476E9C /* ContentView.swift */; };
+		DED77122CF0D6A8DE1AEA656 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A2A5E2148DE7E1EB7629B2 /* Profile.swift */; };
+		E1646D52A033BE106B091A4B /* DayLoadIndicatorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4D70BDA59D4178BECF3C76 /* DayLoadIndicatorCell.swift */; };
+		EDB75C047A6E45DFC23F0B4B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C6FCC2D3E83C4C09FF8851 /* Theme.swift */; };
+		F492AD3EEDF9115C789C68A0 /* TinyShareCalWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 06602BF071399D7F8D8B13C0 /* TinyShareCalWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F862A68209D7CA6DAF0AAAEC /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 671E70246AB72EA7BFBAC11D /* SupabaseConfig.swift */; };
+		FD07EE22423135718B719868 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 2F0F838575513AFB6DBC6E59 /* Supabase */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		567E02C27743EE26AC69A134 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9227BE2BA0A1FC239AF2F95C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 227AD282B9F9C789AAA73F4A;
+			remoteInfo = TinyShareCalWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C92BC5479F828064FB5A8950 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F492AD3EEDF9115C789C68A0 /* TinyShareCalWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		011AFC87E80C5683F8E5BAC9 /* TinyShareCal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TinyShareCal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		01D1487EF70D52A6C25FDDC6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		03A2A5E2148DE7E1EB7629B2 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		06602BF071399D7F8D8B13C0 /* TinyShareCalWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TinyShareCalWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		22D2EB9552F5BFF37BF2BC4F /* AddEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEventView.swift; sourceTree = "<group>"; };
+		25A4CC8907459DBE24530C6D /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
+		389035D46D103680A45AA777 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4D25EA70B1E8CE9F8C476E9C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		52C20B64EAAD61AA313B6E1E /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		671E70246AB72EA7BFBAC11D /* SupabaseConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseConfig.swift; sourceTree = "<group>"; };
+		76C6FCC2D3E83C4C09FF8851 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		9615B170F7B4DE0638069E5E /* TinyShareCalWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TinyShareCalWidget.swift; sourceTree = "<group>"; };
+		A6A5E47990E91416F4CCADD9 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
+		A9E2FBBFCAC10BEB49776360 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		BD4D70BDA59D4178BECF3C76 /* DayLoadIndicatorCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayLoadIndicatorCell.swift; sourceTree = "<group>"; };
+		F0F5E3FF4639D6CB6327F461 /* TinyShareCalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TinyShareCalApp.swift; sourceTree = "<group>"; };
+		F8DA849B1A2648468269A0EE /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7DECB5B0B38C65A2402B5B77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD07EE22423135718B719868 /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		326CDB254E75DFF2DFB51A00 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				22D2EB9552F5BFF37BF2BC4F /* AddEventView.swift */,
+				F8DA849B1A2648468269A0EE /* CalendarView.swift */,
+				4D25EA70B1E8CE9F8C476E9C /* ContentView.swift */,
+				BD4D70BDA59D4178BECF3C76 /* DayLoadIndicatorCell.swift */,
+				52C20B64EAAD61AA313B6E1E /* OnboardingView.swift */,
+				A9E2FBBFCAC10BEB49776360 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		367B9435CA905ABBB1120028 /* TinyShareCalWidget */ = {
+			isa = PBXGroup;
+			children = (
+				389035D46D103680A45AA777 /* Info.plist */,
+				9615B170F7B4DE0638069E5E /* TinyShareCalWidget.swift */,
+			);
+			path = TinyShareCalWidget;
+			sourceTree = "<group>";
+		};
+		66F057C7517ED6C58D397F87 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				25A4CC8907459DBE24530C6D /* Event.swift */,
+				03A2A5E2148DE7E1EB7629B2 /* Profile.swift */,
+				671E70246AB72EA7BFBAC11D /* SupabaseConfig.swift */,
+				76C6FCC2D3E83C4C09FF8851 /* Theme.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A8DEB359F5030F4B59F605AC = {
+			isa = PBXGroup;
+			children = (
+				01D1487EF70D52A6C25FDDC6 /* Assets.xcassets */,
+				F0F5E3FF4639D6CB6327F461 /* TinyShareCalApp.swift */,
+				66F057C7517ED6C58D397F87 /* Models */,
+				AD27E5E44BF8BC0FB0574DA3 /* Services */,
+				367B9435CA905ABBB1120028 /* TinyShareCalWidget */,
+				326CDB254E75DFF2DFB51A00 /* Views */,
+				DC49D840D545FD3E1D74B3DE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AD27E5E44BF8BC0FB0574DA3 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A6A5E47990E91416F4CCADD9 /* SupabaseManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		DC49D840D545FD3E1D74B3DE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				011AFC87E80C5683F8E5BAC9 /* TinyShareCal.app */,
+				06602BF071399D7F8D8B13C0 /* TinyShareCalWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		227AD282B9F9C789AAA73F4A /* TinyShareCalWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 93EE99ABCD3C8EEF4BD27BBB /* Build configuration list for PBXNativeTarget "TinyShareCalWidget" */;
+			buildPhases = (
+				79341CA2C5E5F2EF64D74495 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TinyShareCalWidget;
+			packageProductDependencies = (
+			);
+			productName = TinyShareCalWidget;
+			productReference = 06602BF071399D7F8D8B13C0 /* TinyShareCalWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		E7A0C7BF14C8B65B8EDDFE52 /* TinyShareCal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CB7B74ADB3383803190E3E94 /* Build configuration list for PBXNativeTarget "TinyShareCal" */;
+			buildPhases = (
+				93256108396B08913C242A7B /* Sources */,
+				977EF786C0507950A751793E /* Resources */,
+				7DECB5B0B38C65A2402B5B77 /* Frameworks */,
+				C92BC5479F828064FB5A8950 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A5BA963733F36CD81C074C1B /* PBXTargetDependency */,
+			);
+			name = TinyShareCal;
+			packageProductDependencies = (
+				2F0F838575513AFB6DBC6E59 /* Supabase */,
+			);
+			productName = TinyShareCal;
+			productReference = 011AFC87E80C5683F8E5BAC9 /* TinyShareCal.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9227BE2BA0A1FC239AF2F95C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					227AD282B9F9C789AAA73F4A = {
+						DevelopmentTeam = 2PYC8763R3;
+					};
+					E7A0C7BF14C8B65B8EDDFE52 = {
+						DevelopmentTeam = 2PYC8763R3;
+					};
+				};
+			};
+			buildConfigurationList = 86DAAA5C73FC547D94D33AE0 /* Build configuration list for PBXProject "TinyShareCal" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A8DEB359F5030F4B59F605AC;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FD4A0DC098571B7546AED9B5 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DC49D840D545FD3E1D74B3DE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E7A0C7BF14C8B65B8EDDFE52 /* TinyShareCal */,
+				227AD282B9F9C789AAA73F4A /* TinyShareCalWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		977EF786C0507950A751793E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				186BAD57CD397837F6F97594 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		79341CA2C5E5F2EF64D74495 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DED77122CF0D6A8DE1AEA656 /* Profile.swift in Sources */,
+				A4D1F798BDA7349E7EEF10A1 /* SupabaseConfig.swift in Sources */,
+				7D9A009FAC35827EFE8E9DC8 /* Theme.swift in Sources */,
+				2FA40C8575B54C1C02FAD1D9 /* TinyShareCalWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		93256108396B08913C242A7B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5CEF1A5F999F16E3CCF0A3B /* AddEventView.swift in Sources */,
+				05E279F641464FCF8526C33D /* CalendarView.swift in Sources */,
+				DC72B1C1A8B7CD07C07CB959 /* ContentView.swift in Sources */,
+				E1646D52A033BE106B091A4B /* DayLoadIndicatorCell.swift in Sources */,
+				14D07D1590E12B5D65E05A89 /* Event.swift in Sources */,
+				01F8882564BB71F95D7D572A /* OnboardingView.swift in Sources */,
+				40E30B01FB5329B5B81EB8DE /* Profile.swift in Sources */,
+				32E3A11E6C97DB0BD608D8E4 /* SettingsView.swift in Sources */,
+				F862A68209D7CA6DAF0AAAEC /* SupabaseConfig.swift in Sources */,
+				82D3722E06AB0F16C6953156 /* SupabaseManager.swift in Sources */,
+				EDB75C047A6E45DFC23F0B4B /* Theme.swift in Sources */,
+				AE409597514833B7F825AD62 /* TinyShareCalApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A5BA963733F36CD81C074C1B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 227AD282B9F9C789AAA73F4A /* TinyShareCalWidget */;
+			targetProxy = 567E02C27743EE26AC69A134 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		066842267E64E7047F17E1F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		19E23DE63E812B2579D2361B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2PYC8763R3;
+				INFOPLIST_FILE = TinyShareCalWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinysharecal.app.widget;
+				PRODUCT_NAME = TinyShareCalWidget;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		549EF7B10FB09D091C669744 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		73E8CCDEA44FFA1AE7519956 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2PYC8763R3;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = TinyShareCal;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinysharecal.app;
+				PRODUCT_NAME = TinyShareCal;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B501C07A5C1DB0AB2AD94A5C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2PYC8763R3;
+				INFOPLIST_FILE = TinyShareCalWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinysharecal.app.widget;
+				PRODUCT_NAME = TinyShareCalWidget;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FFF3789C034C2BA7BA0D4650 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2PYC8763R3;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = TinyShareCal;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tinysharecal.app;
+				PRODUCT_NAME = TinyShareCal;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		86DAAA5C73FC547D94D33AE0 /* Build configuration list for PBXProject "TinyShareCal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				549EF7B10FB09D091C669744 /* Debug */,
+				066842267E64E7047F17E1F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		93EE99ABCD3C8EEF4BD27BBB /* Build configuration list for PBXNativeTarget "TinyShareCalWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B501C07A5C1DB0AB2AD94A5C /* Debug */,
+				19E23DE63E812B2579D2361B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB7B74ADB3383803190E3E94 /* Build configuration list for PBXNativeTarget "TinyShareCal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				73E8CCDEA44FFA1AE7519956 /* Debug */,
+				FFF3789C034C2BA7BA0D4650 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FD4A0DC098571B7546AED9B5 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2F0F838575513AFB6DBC6E59 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FD4A0DC098571B7546AED9B5 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 9227BE2BA0A1FC239AF2F95C /* Project object */;
+}
