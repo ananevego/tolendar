@@ -15,6 +15,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      if (typeof window.supabase === 'undefined' && typeof supabase !== 'undefined') {
+        window.supabase = supabase;
+      }
+    </script>
     <style>
         body {
             -webkit-tap-highlight-color: transparent;
@@ -76,57 +81,35 @@
         <!-- MAIN CALENDAR VIEW -->
         <div id="calendar-view" class="hidden flex-1 flex flex-col">
             <!-- Header Toolbar -->
-            <div class="px-5 py-3 border-b border-gray-200/80 flex items-center justify-between bg-white sticky top-0 z-10">
+            <div class="px-5 py-3 flex items-center justify-between bg-[#F2F2F7] sticky top-0 z-10 pt-safe">
                 <div class="flex items-center space-x-2">
-                    <button onclick="selectToday()" class="text-sm font-semibold text-orange-500 hover:text-orange-600 transition">Сегодня</button>
-                    <span id="room-badge" class="text-xs font-mono font-semibold bg-gray-100 px-3 py-1 rounded-full text-gray-700"></span>
+                    <button onclick="selectToday()" class="text-sm font-semibold text-orange-500 hover:text-orange-600 transition bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-200/50">Сегодня</button>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <button onclick="openSettings()" class="text-gray-600 hover:text-gray-900 p-1">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <h2 id="current-month-year" class="font-bold text-lg text-gray-900"></h2>
+                <div class="flex items-center space-x-3">
+                    <button onclick="openSettings()" class="text-gray-600 hover:text-gray-900 p-1 bg-white rounded-full shadow-sm border border-gray-200/50 w-8 h-8 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </button>
-                    <button onclick="openAddModal()" class="text-orange-500 hover:text-orange-600 p-1">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    <button onclick="openAddModal()" class="text-white bg-orange-500 hover:bg-orange-600 p-1 rounded-full shadow-sm w-8 h-8 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Calendar Card -->
-            <div class="p-4 bg-[#F2F2F7]">
-                <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <button onclick="toggleMonthView()" class="flex items-center space-x-1.5 font-bold text-base text-gray-900">
-                            <span id="current-month-year"></span>
-                            <svg id="month-chevron" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-                        <div class="flex space-x-1.5">
-                            <button onclick="stepCalendar(-1)" class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                            </button>
-                            <button onclick="stepCalendar(1)" class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Weekdays -->
-                    <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-400 mb-2">
-                        <div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div>ВС</div>
-                    </div>
-
-                    <!-- Days Grid -->
-                    <div id="calendar-grid" class="grid grid-cols-7 gap-y-1 text-center text-sm"></div>
+            <!-- Scrollable Dates Strip -->
+            <div class="bg-[#F2F2F7] pb-2 border-b border-gray-200/50">
+                <div id="calendar-strip" class="flex overflow-x-auto scrollbar-none snap-x snap-mandatory px-4 space-x-2 py-2">
+                    <!-- Dates injected here -->
                 </div>
-
                 <!-- Author Filter Bar -->
-                <div id="author-filter-bar" class="flex space-x-2 overflow-x-auto py-2 mt-2 px-1 scrollbar-none"></div>
+                <div id="author-filter-bar" class="flex space-x-2 overflow-x-auto py-1 mt-1 px-4 scrollbar-none"></div>
             </div>
 
             <!-- Events List Section -->
-            <div class="px-5 py-2 flex-1 flex flex-col">
-                <div class="flex items-center justify-between mb-2 px-1">
+            <div class="px-5 py-3 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3 px-1">
                     <h3 id="selected-date-title" class="font-bold text-gray-900 text-sm"></h3>
-                    <span id="events-count" class="text-xs text-gray-400 font-medium">0 событий</span>
+                    <span id="events-count" class="text-xs text-gray-400 font-medium"></span>
                 </div>
 
                 <div id="events-list" class="space-y-2.5 overflow-y-auto flex-1 pb-6"></div>
@@ -136,55 +119,71 @@
 
     <!-- ADD / EDIT EVENT MODAL -->
     <div id="add-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-end justify-center">
-        <div class="bg-white w-full max-w-md rounded-t-3xl p-6 shadow-2xl animate-in slide-in-from-bottom">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="modal-title" class="font-bold text-lg">Новая запись</h3>
-                <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 p-1">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="bg-[#F2F2F7] w-full max-w-md rounded-t-3xl p-6 shadow-2xl animate-in slide-in-from-bottom max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="modal-title" class="font-bold text-xl">Новое событие</h3>
+                <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 bg-gray-200/50 rounded-full p-1.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <form onsubmit="handleSaveEvent(event)" class="space-y-4">
+            <form onsubmit="handleSaveEvent(event)" class="space-y-5">
                 <input type="hidden" id="edit-event-id">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Название</label>
-                    <input type="text" id="event-title" required class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-gray-50 font-medium">
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/60">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Название</label>
+                    <input type="text" id="event-title" required class="w-full text-base font-medium outline-none placeholder-gray-300">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Для кого</label>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/60">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-3">Для кого</label>
+                    <div class="flex bg-gray-100 p-1 rounded-xl">
+                        <button type="button" onclick="setAuthorMode('mine')" id="author-btn-mine" class="flex-1 py-2 rounded-lg text-sm font-semibold transition bg-white shadow-sm text-gray-900">Моё</button>
+                        <button type="button" onclick="setAuthorMode('shared')" id="author-btn-shared" class="flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900">Общее</button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/60 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Начало (Дата)</label>
+                            <input type="date" id="event-date" required class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Конец (Дата)</label>
+                            <input type="date" id="event-end-date" required class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium">
+                        </div>
+                    </div>
+
+                    <div class="h-px bg-gray-100 w-full"></div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Время начала</label>
+                            <input type="time" id="event-time" class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium text-orange-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Время окончания</label>
+                            <input type="time" id="event-end-time" class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium text-orange-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/60">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-3">Категория</label>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="setAuthorMode('mine')" id="author-btn-mine" class="py-2.5 rounded-2xl border border-orange-500 bg-orange-50 text-orange-600 font-medium text-xs transition">Моё</button>
-                        <button type="button" onclick="setAuthorMode('shared')" id="author-btn-shared" class="py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition">Общее</button>
+                        <button type="button" onclick="setCategory('личное')" class="cat-btn py-2 rounded-xl border-2 border-green-500 bg-green-50 text-green-700 font-medium text-xs transition" data-cat="личное">Личное</button>
+                        <button type="button" onclick="setCategory('дом')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="дом">Дом</button>
+                        <button type="button" onclick="setCategory('работа')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="работа">Работа</button>
+                        <button type="button" onclick="setCategory('важно')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="важно">Важно</button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Дата</label>
-                        <input type="date" id="event-date" required class="w-full px-3 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-gray-50">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Время</label>
-                        <input type="time" id="event-time" class="w-full px-3 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-gray-50">
-                    </div>
+                <div id="delete-btn-container" class="hidden">
+                    <button type="button" onclick="deleteCurrentEvent()" class="w-full bg-white text-red-500 border border-red-100 hover:bg-red-50 font-semibold py-3.5 rounded-2xl transition text-sm shadow-sm">Удалить событие</button>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Категория</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="setCategory('личное')" class="cat-btn py-2.5 rounded-2xl border border-orange-500 bg-orange-50 text-orange-600 font-medium text-xs transition" data-cat="личное">Личное</button>
-                        <button type="button" onclick="setCategory('дом')" class="cat-btn py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition" data-cat="дом">Дом</button>
-                        <button type="button" onclick="setCategory('работа')" class="cat-btn py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition" data-cat="работа">Работа</button>
-                        <button type="button" onclick="setCategory('важно')" class="cat-btn py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition" data-cat="важно">Важно</button>
-                    </div>
-                </div>
-
-                <div id="delete-btn-container" class="hidden pt-2">
-                    <button type="button" onclick="deleteCurrentEvent()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-3 rounded-2xl transition text-sm">Удалить событие</button>
-                </div>
-
-                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-2xl transition shadow-md shadow-orange-500/20 mt-2">
+                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl transition shadow-lg shadow-orange-500/30">
                     Сохранить
                 </button>
             </form>
@@ -193,16 +192,16 @@
 
     <!-- SETTINGS MODAL -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
-            <h3 class="font-bold text-lg">Настройки</h3>
+        <div class="bg-[#F2F2F7] w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5">
+            <h3 class="font-bold text-xl mb-2">Настройки</h3>
 
-            <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-gray-200/60 shadow-sm space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Имя профиля</label>
-                    <input type="text" id="settings-name" onchange="saveProfileSettings()" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white font-medium outline-none">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Имя профиля</label>
+                    <input type="text" id="settings-name" onchange="saveProfileSettings()" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-100 text-sm font-medium outline-none focus:border-orange-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Цвет профиля</label>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Цвет профиля</label>
                     <div class="flex justify-between px-1" id="settings-color-picker">
                         <button type="button" onclick="saveProfileColor('blue')" class="w-7 h-7 rounded-full bg-blue-500 transition color-setting-btn" data-color="blue"></button>
                         <button type="button" onclick="saveProfileColor('pink')" class="w-7 h-7 rounded-full bg-pink-500 transition color-setting-btn" data-color="pink"></button>
@@ -212,17 +211,17 @@
                         <button type="button" onclick="saveProfileColor('teal')" class="w-7 h-7 rounded-full bg-teal-500 transition color-setting-btn" data-color="teal"></button>
                     </div>
                 </div>
-                <div>
-                    <span class="text-xs text-gray-500 block mb-1">Код комнаты</span>
-                    <span id="settings-room-code" class="font-mono font-bold text-base text-orange-600"></span>
+                <div class="pt-2">
+                    <span class="text-xs text-gray-400 font-semibold uppercase block mb-1">Код комнаты</span>
+                    <span id="settings-room-code" class="font-mono font-bold text-lg text-orange-500 bg-orange-50 px-3 py-1 rounded-lg"></span>
                 </div>
             </div>
 
-            <div class="space-y-2">
-                <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-3 rounded-2xl transition text-sm">
+            <div class="space-y-3 pt-2">
+                <button onclick="logout()" class="w-full bg-white text-red-500 border border-red-100 shadow-sm font-semibold py-3.5 rounded-2xl transition text-sm">
                     Выйти из комнаты
                 </button>
-                <button onclick="closeSettings()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl transition text-sm">
+                <button onclick="closeSettings()" class="w-full bg-gray-300/50 hover:bg-gray-300 text-gray-800 font-semibold py-3.5 rounded-2xl transition text-sm">
                     Закрыть
                 </button>
             </div>
@@ -239,7 +238,6 @@
         let events = [];
 
         let selectedDate = new Date();
-        let isMonthExpanded = false;
         let selectedCategory = 'личное';
         let authorMode = 'mine';
         let selectedAuthorFilter = null;
@@ -258,22 +256,33 @@
             shared: '#5856D6'
         };
 
+        const catColors = {
+            'личное': { hex: '#34C759', tw: 'green' },
+            'дом': { hex: '#FF9500', tw: 'orange' },
+            'работа': { hex: '#007AFF', tw: 'blue' },
+            'важно': { hex: '#FF3B30', tw: 'red' }
+        };
+
         function parseEventMeta(ev) {
             let cat = ev.category || 'личное';
             let author = ev.author_name || '';
             let color = ev.author_color || '';
+            let endDate = ev.date;
+            let endTime = null;
 
             if (cat.includes('::')) {
                 let parts = cat.split('::');
                 cat = parts[0] || 'личное';
                 if (!author && parts[1]) author = parts[1];
                 if (!color && parts[2]) color = parts[2];
+                if (parts[3]) endDate = parts[3];
+                if (parts[4]) endTime = parts[4];
             }
 
             if (!author) author = 'Я';
             if (!color) color = 'blue';
 
-            return { category: cat, authorName: author, authorColor: color };
+            return { category: cat, authorName: author, authorColor: color, endDate, endTime };
         }
 
         async function init() {
@@ -338,6 +347,7 @@
             document.querySelectorAll('.color-setting-btn').forEach(b => {
                 b.style.outline = b.dataset.color === color ? '3px solid #FF9500' : 'none';
             });
+            renderEvents();
         }
 
         async function joinRoom() {
@@ -397,7 +407,13 @@
                 console.error("fetchEvents error:", e);
             }
             renderCalendar();
-            renderEvents();
+
+            // Scroll to today smoothly after a tiny delay to let UI render
+            setTimeout(() => {
+                const todayStr = formatDate(new Date());
+                const el = document.getElementById(`date-cell-${todayStr}`);
+                if (el) el.scrollIntoView({ inline: 'center' });
+            }, 100);
 
             try {
                 db
@@ -446,30 +462,14 @@
             selectedDate = new Date();
             renderCalendar();
             renderEvents();
-        }
-
-        function stepCalendar(dir) {
-            if (isMonthExpanded) {
-                selectedDate.setMonth(selectedDate.getMonth() + dir);
-            } else {
-                selectedDate.setDate(selectedDate.getDate() + (dir * 7));
-            }
-            renderCalendar();
-            renderEvents();
-        }
-
-        function toggleMonthView() {
-            isMonthExpanded = !isMonthExpanded;
-            document.getElementById('month-chevron').style.transform = isMonthExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
-            renderCalendar();
+            const todayStr = formatDate(selectedDate);
+            const el = document.getElementById(`date-cell-${todayStr}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center' });
         }
 
         function renderCalendar() {
-            const year = selectedDate.getFullYear();
-            const month = selectedDate.getMonth();
-            const grid = document.getElementById('calendar-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
+            const strip = document.getElementById('calendar-strip');
+            if (!strip) return;
 
             const formatter = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' });
             document.getElementById('current-month-year').textContent = formatter.format(selectedDate).replace(/^./, str => str.toUpperCase());
@@ -477,60 +477,56 @@
             const todayStr = formatDate(new Date());
             const selectedStr = formatDate(selectedDate);
 
-            if (isMonthExpanded) {
-                const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
-                const totalDays = new Date(year, month + 1, 0).getDate();
+            // Generate dates from today - 60 days to today + 120 days
+            let baseDate = new Date();
+            baseDate.setHours(0,0,0,0);
 
-                for (let i = 0; i < firstDayIndex; i++) {
-                    grid.innerHTML += `<div></div>`;
-                }
+            let html = '';
+            for(let i = -60; i <= 120; i++) {
+                let d = new Date(baseDate);
+                d.setDate(d.getDate() + i);
+                let dStr = formatDate(d);
 
-                for (let day = 1; day <= totalDays; day++) {
-                    let dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    let dayEvents = events.filter(e => e.date === dStr);
-                    let isSelected = dStr === selectedStr;
-                    let isToday = dStr === todayStr;
+                // Check if any event spans across this date
+                let dayEvents = events.filter(e => {
+                    let meta = parseEventMeta(e);
+                    return e.date <= dStr && (meta.endDate || e.date) >= dStr;
+                });
 
-                    let bg = isSelected ? 'bg-gray-900 text-white font-semibold' : (isToday ? 'border border-gray-400 font-medium' : 'hover:bg-gray-100 text-gray-800');
-                    let dotHtml = dayEvents.length > 0 ? `<div class="w-1 h-1 rounded-full mx-auto mt-0.5 ${isSelected ? 'bg-white' : 'bg-gray-400'}"></div>` : `<div class="h-1"></div>`;
+                let isSelected = dStr === selectedStr;
+                let isToday = dStr === todayStr;
 
-                    grid.innerHTML += `
-                        <button onclick="selectDateStr('${dStr}')" class="h-9 w-9 mx-auto rounded-xl flex flex-col items-center justify-center text-xs transition ${bg}">
-                            ${day}
-                            ${dotHtml}
-                        </button>
-                    `;
-                }
-            } else {
-                let startOfWeek = new Date(selectedDate);
-                let dayOfWeek = (startOfWeek.getDay() + 6) % 7;
-                startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
+                let bgClass = isSelected ? 'bg-gray-900 text-white shadow-md scale-105' : (isToday ? 'bg-white border border-gray-300 text-gray-900' : 'bg-white border border-gray-100 text-gray-700 opacity-90');
 
-                for (let i = 0; i < 7; i++) {
-                    let d = new Date(startOfWeek);
-                    d.setDate(d.getDate() + i);
-                    let dStr = formatDate(d);
-                    let dayEvents = events.filter(e => e.date === dStr);
-                    let isSelected = dStr === selectedStr;
-                    let isToday = dStr === todayStr;
+                let weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(d).toUpperCase();
+                let dayNum = d.getDate();
 
-                    let bg = isSelected ? 'bg-gray-900 text-white font-semibold' : (isToday ? 'border border-gray-400 font-medium' : 'hover:bg-gray-100 text-gray-800');
-                    let dotHtml = dayEvents.length > 0 ? `<div class="w-1 h-1 rounded-full mx-auto mt-0.5 ${isSelected ? 'bg-white' : 'bg-gray-400'}"></div>` : `<div class="h-1"></div>`;
+                let dotHtml = dayEvents.length > 0
+                    ? `<div class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-orange-500'} mt-1.5"></div>`
+                    : `<div class="w-1.5 h-1.5 mt-1.5"></div>`;
 
-                    grid.innerHTML += `
-                        <button onclick="selectDateStr('${dStr}')" class="h-10 w-9 mx-auto rounded-xl flex flex-col items-center justify-center text-xs transition ${bg}">
-                            ${d.getDate()}
-                            ${dotHtml}
-                        </button>
-                    `;
-                }
+                html += `
+                    <button id="date-cell-${dStr}" onclick="selectDateStr('${dStr}')" class="min-w-[4rem] flex-shrink-0 flex flex-col items-center justify-center py-3 rounded-2xl transition snap-center ${bgClass}">
+                        <span class="text-[11px] font-semibold opacity-60 mb-1">${weekday}</span>
+                        <span class="text-xl ${isSelected || isToday ? 'font-bold' : 'font-medium'}">${dayNum}</span>
+                        ${dotHtml}
+                    </button>
+                `;
             }
+
+            // Only update DOM if we really need to (avoid jitter on re-renders)
+            // But since selection classes change, we just rewrite it and restore scroll.
+            let currentScroll = strip.scrollLeft;
+            strip.innerHTML = html;
+            strip.scrollLeft = currentScroll;
         }
 
         function selectDateStr(dStr) {
             selectedDate = new Date(dStr + 'T00:00:00');
             renderCalendar();
             renderEvents();
+            const el = document.getElementById(`date-cell-${dStr}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
 
         function renderAuthorFilterBar() {
@@ -550,14 +546,14 @@
                 return;
             }
 
-            let html = `<button onclick="setAuthorFilter(null)" class="px-3 py-1 rounded-full text-xs font-semibold transition ${selectedAuthorFilter === null ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 border border-gray-200'}">Все</button>`;
+            let html = `<button onclick="setAuthorFilter(null)" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${selectedAuthorFilter === null ? 'bg-gray-900 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200'}">Все</button>`;
 
             authorsMap.forEach((color, author) => {
                 let isSel = selectedAuthorFilter === author;
                 let colHex = author.toLowerCase() === 'общее' ? '#5856D6' : (hexMap[color] || '#007AFF');
                 html += `
-                    <button onclick="setAuthorFilter('${author}')" class="px-3 py-1 rounded-full text-xs font-semibold transition flex items-center space-x-1.5 ${isSel ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 border border-gray-200'}">
-                        <span class="w-2 h-2 rounded-full" style="background-color: ${colHex}"></span>
+                    <button onclick="setAuthorFilter('${author}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center space-x-2 ${isSel ? 'bg-gray-900 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200'}">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${colHex}"></span>
                         <span>${author}</span>
                     </button>
                 `;
@@ -581,18 +577,33 @@
             const formatter = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
             titleEl.textContent = formatter.format(selectedDate).replace(/^./, str => str.toUpperCase());
 
-            let filtered = events.filter(e => e.date === selectedStr);
+            // Filter for events that cover the currently selected date
+            let filtered = events.filter(e => {
+                let meta = parseEventMeta(e);
+                return e.date <= selectedStr && (meta.endDate || e.date) >= selectedStr;
+            });
+
             if (selectedAuthorFilter) {
                 filtered = filtered.filter(e => parseEventMeta(e).authorName === selectedAuthorFilter);
             }
 
-            countEl.textContent = `${filtered.length} событий`;
+            // Sort events by time chronologically
+            filtered.sort((a, b) => {
+                let tA = a.time || '24:00';
+                let tB = b.time || '24:00';
+                return tA.localeCompare(tB);
+            });
+
+            if (filtered.length === 0) countEl.textContent = `Нет событий`;
+            else if (filtered.length === 1) countEl.textContent = `1 событие`;
+            else if (filtered.length > 1 && filtered.length < 5) countEl.textContent = `${filtered.length} события`;
+            else countEl.textContent = `${filtered.length} событий`;
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `
-                    <div class="flex flex-col items-center justify-center py-10 text-center bg-white rounded-3xl border border-gray-200/60 shadow-xs">
-                        <p class="text-gray-400 text-sm mb-3">Нет запланированных событий</p>
-                        <button onclick="openAddModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold rounded-xl transition">Добавить событие</button>
+                    <div class="flex flex-col items-center justify-center py-12 text-center bg-white rounded-3xl border border-gray-200/60 shadow-xs mt-2">
+                        <p class="text-gray-400 text-sm mb-4">На этот день ничего не запланировано</p>
+                        <button onclick="openAddModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl transition">Добавить событие</button>
                     </div>
                 `;
                 return;
@@ -603,19 +614,35 @@
                 const isShared = meta.authorName.toLowerCase() === 'общее';
                 const colHex = isShared ? '#5856D6' : (hexMap[meta.authorColor] || '#007AFF');
 
+                // Determine display time
+                let displayTime = 'Весь день';
+                if (ev.time && meta.endTime) {
+                    displayTime = `${ev.time} - ${meta.endTime}`;
+                } else if (ev.time) {
+                    displayTime = ev.time;
+                }
+
+                // Determine multi-day visual tag
+                let multiDayTag = '';
+                if (meta.endDate && meta.endDate !== ev.date) {
+                    multiDayTag = `<span class="text-[10px] font-semibold px-2 py-0.5 bg-gray-100 text-gray-500 rounded-md">Многодневное</span>`;
+                }
+
                 return `
-                    <div onclick="openEditModal('${ev.id}')" class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-gray-200/70 shadow-xs hover:border-gray-300 transition cursor-pointer">
-                        <div class="flex items-center space-x-3">
-                            <span class="font-mono font-semibold text-sm w-12 text-gray-900">${ev.time || 'Весь день'}</span>
-                            <div class="w-1 h-6 rounded-full" style="background-color: ${colHex}"></div>
-                            <div>
-                                <h4 class="font-medium text-sm text-gray-900">${escapeHtml(ev.title)}</h4>
-                                <span class="text-xs text-gray-400 capitalize">${escapeHtml(meta.category)}</span>
+                    <div onclick="openEditModal('${ev.id}')" class="flex items-center justify-between p-4 rounded-3xl bg-white border border-gray-200/70 shadow-xs hover:border-gray-300 transition cursor-pointer">
+                        <div class="flex items-center space-x-4">
+                            <span class="font-mono font-bold text-[13px] w-14 text-gray-900 leading-tight">${displayTime.replace(' - ', '<br><span class="text-gray-400 font-normal">до </span>')}</span>
+                            <div class="w-1 h-8 rounded-full" style="background-color: ${colHex}"></div>
+                            <div class="flex flex-col justify-center">
+                                <h4 class="font-semibold text-[15px] text-gray-900 mb-0.5">${escapeHtml(ev.title)}</h4>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-gray-500 capitalize">${escapeHtml(meta.category)}</span>
+                                    ${multiDayTag}
+                                </div>
                             </div>
                         </div>
-                        <div class="flex items-center space-x-2">
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background-color: ${colHex}15; color: ${colHex}">${escapeHtml(meta.authorName)}</span>
-                            <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg" style="background-color: ${colHex}15; color: ${colHex}">${escapeHtml(meta.authorName)}</span>
                         </div>
                     </div>
                 `;
@@ -624,11 +651,13 @@
 
         function openAddModal() {
             editingEventId = null;
-            document.getElementById('modal-title').textContent = 'Новая запись';
+            document.getElementById('modal-title').textContent = 'Новое событие';
             document.getElementById('edit-event-id').value = '';
             document.getElementById('event-title').value = '';
             document.getElementById('event-date').value = formatDate(selectedDate);
-            document.getElementById('event-time').value = '19:00';
+            document.getElementById('event-end-date').value = formatDate(selectedDate);
+            document.getElementById('event-time').value = '12:00';
+            document.getElementById('event-end-time').value = '';
             document.getElementById('delete-btn-container').classList.add('hidden');
             setAuthorMode('mine');
             setCategory('личное');
@@ -644,7 +673,9 @@
             document.getElementById('edit-event-id').value = id;
             document.getElementById('event-title').value = ev.title;
             document.getElementById('event-date').value = ev.date;
+            document.getElementById('event-end-date').value = meta.endDate || ev.date;
             document.getElementById('event-time').value = ev.time || '';
+            document.getElementById('event-end-time').value = meta.endTime || '';
             document.getElementById('delete-btn-container').classList.remove('hidden');
 
             if (meta.authorName.toLowerCase() === 'общее') {
@@ -665,22 +696,23 @@
             const mineBtn = document.getElementById('author-btn-mine');
             const sharedBtn = document.getElementById('author-btn-shared');
             if (mode === 'mine') {
-                mineBtn.className = "py-2.5 rounded-2xl border border-orange-500 bg-orange-50 text-orange-600 font-medium text-xs transition";
-                sharedBtn.className = "py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition";
+                mineBtn.className = "flex-1 py-2 rounded-lg text-sm font-bold transition bg-white shadow-sm text-gray-900";
+                sharedBtn.className = "flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900";
                 mineBtn.textContent = profileName;
             } else {
-                sharedBtn.className = "py-2.5 rounded-2xl border border-purple-500 bg-purple-50 text-purple-600 font-medium text-xs transition";
-                mineBtn.className = "py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition";
+                sharedBtn.className = "flex-1 py-2 rounded-lg text-sm font-bold transition bg-white shadow-sm text-gray-900";
+                mineBtn.className = "flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900";
             }
         }
 
         function setCategory(cat) {
             selectedCategory = cat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
+                let c = catColors[btn.dataset.cat];
                 if (btn.dataset.cat === cat) {
-                    btn.className = "cat-btn py-2.5 rounded-2xl border border-orange-500 bg-orange-50 text-orange-600 font-medium text-xs transition";
+                    btn.className = `cat-btn py-2 rounded-xl border-2 border-${c.tw}-500 bg-${c.tw}-50 text-${c.tw}-700 font-bold text-xs transition`;
                 } else {
-                    btn.className = "cat-btn py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-medium text-xs transition";
+                    btn.className = `cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-500 hover:bg-gray-100 font-medium text-xs transition`;
                 }
             });
         }
@@ -689,15 +721,17 @@
             e.preventDefault();
             const title = document.getElementById('event-title').value.trim();
             const date = document.getElementById('event-date').value;
+            const endDate = document.getElementById('event-end-date').value || date;
             const time = document.getElementById('event-time').value || null;
+            const endTime = document.getElementById('event-end-time').value || null;
 
             if (!title || !date) return;
 
             const authorName = authorMode === 'shared' ? 'Общее' : profileName;
             const authorColor = authorMode === 'shared' ? 'purple' : profileColor;
 
-            // Store encoded metadata into category so it works even without DB migrations
-            const metaCategory = `${selectedCategory}::${authorName}::${authorColor}`;
+            // Store encoded metadata into category so it works even without DB schema migrations
+            const metaCategory = `${selectedCategory}::${authorName}::${authorColor}::${endDate}::${endTime || ''}`;
 
             if (editingEventId) {
                 let { error } = await db
