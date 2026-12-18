@@ -1,0 +1,30 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Мягкий iOS градиент фона -->
+    <linearGradient id="bgGrad" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5AC8FA"/>
+      <stop offset="100%" stop-color="#007AFF"/>
+    </linearGradient>
+
+    <!-- Лёгкая тень под белой карточкой -->
+    <filter id="cardShadow" x="140" y="170" width="744" height="720" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="28" flood-color="#003E8A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Квадратный фон -->
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+
+  <!-- Белая карточка календаря -->
+  <g filter="url(#cardShadow)">
+    <rect x="212" y="242" width="600" height="560" rx="124" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Аккуратные держатели сверху -->
+  <rect x="350" y="188" width="44" height="96" rx="22" fill="#E5F3FF"/>
+  <rect x="630" y="188" width="44" height="96" rx="22" fill="#E5F3FF"/>
+
+  <!-- Минималистичный свод (арка) в центре -->
+  <path d="M376 660V540A136 136 0 0 1 648 540V660"
+        stroke="#007AFF" stroke-width="44" stroke-linecap="round"/>
+</svg>

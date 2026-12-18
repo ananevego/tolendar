@@ -1,0 +1,17 @@
+{
+  "name": "TinyShareCal",
+  "short_name": "Календарь",
+  "description": "Совместный календарь для двоих с синхронизацией в реальном времени.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
