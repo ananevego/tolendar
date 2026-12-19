@@ -6,14 +6,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TinyShareCal">
-    <meta name="theme-color" content="#F2F2F7">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
     <title>TinyShareCal</title>
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="manifest" href="manifest.json">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         if (typeof window.supabase === 'undefined' && typeof supabase !== 'undefined') {
@@ -21,242 +20,394 @@
         }
     </script>
     <style>
-        body {
-            -webkit-tap-highlight-color: transparent;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #F2F2F7;
+        :root {
+            color-scheme: light dark;
+            --bg-grouped: #f2f2f7;
+            --bg-cell: #ffffff;
+            --label: #000000;
+            --label-2: rgba(60, 60, 67, 0.73);
+            --placeholder: rgba(60, 60, 67, 0.76);
+            --separator: rgba(60, 60, 67, 0.22);
+            --fill-2: rgba(120, 120, 128, 0.12);
+            --segment-track: rgba(118, 118, 128, 0.12);
+            --segment-selected: #ffffff;
+            --accent: #007aff;
+            --accent-fill: #0071ec;
+            --accent-text: #0062ce;
+            --red-text: #c9251d;
+            --red-bg: rgba(255, 59, 48, 0.12);
+            --glass-bg: rgba(242, 242, 247, 0.78);
+            --glass-border: rgba(60, 60, 67, 0.16);
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
         }
-        input, select, button { -webkit-appearance: none; }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-grouped: #000000;
+                --bg-cell: #1c1c1e;
+                --label: #ffffff;
+                --label-2: rgba(235, 235, 245, 0.65);
+                --placeholder: rgba(235, 235, 245, 0.6);
+                --separator: rgba(84, 84, 88, 0.6);
+                --fill-2: rgba(120, 120, 128, 0.24);
+                --segment-track: rgba(118, 118, 128, 0.24);
+                --segment-selected: #636366;
+                --accent: #0a84ff;
+                --accent-fill: #0974df;
+                --accent-text: #3f9eff;
+                --red-text: #ff6961;
+                --red-bg: rgba(255, 69, 58, 0.18);
+                --glass-bg: rgba(18, 18, 20, 0.78);
+                --glass-border: rgba(255, 255, 255, 0.12);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font);
+            background-color: var(--bg-grouped);
+            color: var(--label);
+            font-size: 17px;
+            line-height: 22px;
+        }
+
+        input, select, button {
+            -webkit-appearance: none;
+            font-family: inherit;
+        }
+
+        input::placeholder {
+            color: var(--placeholder);
+        }
+
+        .apple-glass-bar {
+            background-color: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 0.5px solid var(--glass-border);
+        }
+
+        .apple-card {
+            background-color: var(--bg-cell);
+            border-radius: 14px;
+        }
+
+        .apple-hairline-b {
+            border-bottom: 0.5px solid var(--separator);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
         .scrollbar-none::-webkit-scrollbar { display: none; }
         .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .week-scroller {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .week-page {
+            min-width: 100%;
+            width: 100%;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        .day-btn {
+            min-height: 44px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 2px 0;
+        }
+
+        .day-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            line-height: 20px;
+            font-weight: 400;
+            color: var(--label);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .day-circle.is-today {
+            color: var(--accent-text);
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1.25px var(--separator);
+        }
+
+        .day-circle.is-selected {
+            background-color: var(--label);
+            color: var(--bg-cell);
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .day-dots {
+            height: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5px;
+        }
+
+        .day-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 999px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
-<body class="text-gray-900 flex justify-center min-h-screen">
+<body class="flex justify-center min-h-screen">
 
-    <div id="app" class="w-full max-w-md bg-[#F2F2F7] min-h-screen flex flex-col justify-between shadow-xl relative pb-10">
+    <div id="app" class="w-full max-w-md min-h-screen flex flex-col justify-between relative" style="background-color: var(--bg-grouped); padding-bottom: env(safe-area-inset-bottom, 24px);">
 
         <!-- LOADING VIEW -->
         <div id="loading-view" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-500 mb-4"></div>
-            <p class="text-gray-500 text-sm font-medium">Загрузка TinyShareCal...</p>
+            <div class="animate-spin rounded-full h-8 w-8 border-2 border-t-transparent mb-3" style="border-color: var(--label-2); border-top-color: transparent;"></div>
+            <p class="text-[15px] font-medium" style="color: var(--label-2);">Загрузка...</p>
         </div>
 
         <!-- ONBOARDING VIEW -->
-        <div id="onboarding-view" class="hidden flex-1 flex flex-col justify-between p-6">
-            <div class="flex-1 flex flex-col items-center justify-center text-center">
-                <div class="w-20 h-20 bg-white text-orange-500 rounded-3xl flex items-center justify-center mb-6 shadow-sm border border-gray-200/60 overflow-hidden">
-                    <img src="icon.png" alt="Icon" class="w-full h-full object-cover">
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight mb-2">TinyShareCal</h1>
-                <p class="text-gray-500 text-sm mb-8 px-4">Совместный календарь для двоих с синхронизацией в реальном времени.</p>
-
-                <div class="w-full space-y-4 text-left bg-white p-5 rounded-3xl border border-gray-200/80 shadow-xs">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Имя</label>
-                        <input type="text" id="profile-name-input" placeholder="Ваше имя" class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-gray-50 font-medium">
+        <div id="onboarding-view" class="hidden flex-1 flex flex-col justify-between p-5" style="padding-top: max(24px, env(safe-area-inset-top));">
+            <div class="flex-1 flex flex-col justify-center">
+                <div class="flex flex-col items-center text-center mb-6">
+                    <div class="w-16 h-16 rounded-[18px] overflow-hidden mb-4" style="border: 0.5px solid var(--separator);">
+                        <img src="icon.png" alt="TinyShareCal" class="w-full h-full object-cover">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Цвет профиля</label>
-                        <div class="flex justify-between px-2" id="color-picker-container">
-                            <button type="button" onclick="selectProfileColor('blue')" class="w-8 h-8 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="blue"></button>
-                            <button type="button" onclick="selectProfileColor('pink')" class="w-8 h-8 rounded-full bg-pink-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="pink"></button>
-                            <button type="button" onclick="selectProfileColor('green')" class="w-8 h-8 rounded-full bg-green-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="green"></button>
-                            <button type="button" onclick="selectProfileColor('orange')" class="w-8 h-8 rounded-full bg-orange-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="orange"></button>
-                            <button type="button" onclick="selectProfileColor('purple')" class="w-8 h-8 rounded-full bg-purple-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="purple"></button>
-                            <button type="button" onclick="selectProfileColor('teal')" class="w-8 h-8 rounded-full bg-teal-500 ring-2 ring-offset-2 ring-transparent transition color-btn" data-color="teal"></button>
+                    <h1 class="text-[28px] leading-[34px] font-bold tracking-tight mb-1" style="color: var(--label);">TinyShareCal</h1>
+                    <p class="text-[15px] leading-[20px] px-4" style="color: var(--label-2);">Совместный календарь для двоих</p>
+                </div>
+
+                <div class="apple-card overflow-hidden" style="border: 0.5px solid var(--separator);">
+                    <div class="px-4 py-3 apple-hairline-b flex items-center justify-between gap-3">
+                        <label for="profile-name-input" class="text-[15px] font-normal shrink-0" style="color: var(--label);">Имя</label>
+                        <input type="text" id="profile-name-input" placeholder="Ваше имя" class="w-full text-right text-[15px] outline-none bg-transparent" style="color: var(--label);">
+                    </div>
+                    <div class="px-4 py-3 apple-hairline-b flex items-center justify-between gap-3">
+                        <span class="text-[15px] font-normal shrink-0" style="color: var(--label);">Цвет</span>
+                        <div class="flex items-center gap-2.5" id="color-picker-container">
+                            <button type="button" aria-label="Синий" onclick="selectProfileColor('blue')" class="w-6 h-6 rounded-full transition color-btn" data-color="blue" style="background-color: #007aff;"></button>
+                            <button type="button" aria-label="Розовый" onclick="selectProfileColor('pink')" class="w-6 h-6 rounded-full transition color-btn" data-color="pink" style="background-color: #ff2d55;"></button>
+                            <button type="button" aria-label="Зелёный" onclick="selectProfileColor('green')" class="w-6 h-6 rounded-full transition color-btn" data-color="green" style="background-color: #34c759;"></button>
+                            <button type="button" aria-label="Оранжевый" onclick="selectProfileColor('orange')" class="w-6 h-6 rounded-full transition color-btn" data-color="orange" style="background-color: #ff9500;"></button>
+                            <button type="button" aria-label="Фиолетовый" onclick="selectProfileColor('purple')" class="w-6 h-6 rounded-full transition color-btn" data-color="purple" style="background-color: #af52de;"></button>
+                            <button type="button" aria-label="Бирюзовый" onclick="selectProfileColor('teal')" class="w-6 h-6 rounded-full transition color-btn" data-color="teal" style="background-color: #30b0c7;"></button>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Код комнаты</label>
-                        <input type="text" id="room-input" placeholder="Код комнаты" class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-orange-500 outline-none uppercase font-mono font-bold tracking-wider text-sm bg-gray-50">
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                        <label for="room-input" class="text-[15px] font-normal shrink-0" style="color: var(--label);">Комната</label>
+                        <input type="text" id="room-input" placeholder="Код комнаты" class="w-full text-right text-[15px] font-semibold uppercase outline-none bg-transparent" style="font-family: var(--font-mono); color: var(--label);">
                     </div>
-                    <p id="room-error" class="text-red-500 text-xs hidden"></p>
-                    <button onclick="joinRoom()" class="w-full bg-gray-900 hover:bg-black text-white font-semibold py-3.5 rounded-2xl transition shadow-md active:scale-[0.98] text-sm mt-2">
-                        Войти в комнату
-                    </button>
                 </div>
+
+                <p id="room-error" class="text-[13px] mt-2 px-1 hidden" style="color: var(--red-text);"></p>
+
+                <button onclick="joinRoom()" class="w-full mt-4 min-h-[46px] rounded-[12px] text-[17px] font-semibold text-white transition active:opacity-80" style="background-color: var(--accent-fill);">
+                    Войти в комнату
+                </button>
+                <p class="text-[13px] leading-[18px] mt-3 px-2 text-center" style="color: var(--label-2);">Введите одинаковый код на двух устройствах, чтобы видеть общие события.</p>
             </div>
         </div>
 
         <!-- MAIN CALENDAR VIEW -->
         <div id="calendar-view" class="hidden flex-1 flex flex-col">
-            <!-- Header Toolbar -->
-            <div class="px-5 py-3 flex items-center justify-between bg-[#F2F2F7] sticky top-0 z-20">
-                <div class="flex items-center space-x-2">
-                    <button onclick="selectToday()" class="text-sm font-semibold text-orange-500 hover:text-orange-600 transition bg-white px-3.5 py-1.5 rounded-full shadow-xs border border-gray-200/60">Сегодня</button>
-                    <span id="room-badge" class="text-xs font-mono font-semibold bg-gray-200/70 px-2.5 py-1 rounded-full text-gray-700"></span>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <button onclick="openSettings()" class="text-gray-600 hover:text-gray-900 bg-white rounded-full shadow-xs border border-gray-200/60 w-8 h-8 flex items-center justify-center transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <!-- Floating Top Toolbar (Liquid Glass functional layer) -->
+            <header class="apple-glass-bar sticky top-0 z-20 px-4 flex items-center justify-between" style="padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px;">
+                <button onclick="selectToday()" class="min-h-[44px] px-2 flex items-center text-[16px] font-medium transition active:opacity-60" style="color: var(--accent-text);">
+                    Сегодня
+                </button>
+
+                <h1 class="text-[17px] leading-[22px] font-semibold" style="color: var(--label);">Календарь</h1>
+
+                <div class="flex items-center gap-1">
+                    <button aria-label="Настройки" onclick="openSettings()" class="w-[44px] h-[44px] flex items-center justify-center rounded-full transition active:opacity-60" style="color: var(--accent-text);">
+                        <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </button>
-                    <button onclick="openAddModal()" class="text-white bg-orange-500 hover:bg-orange-600 rounded-full shadow-xs w-8 h-8 flex items-center justify-center transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                    <button aria-label="Добавить событие" onclick="openAddModal()" class="w-[44px] h-[44px] flex items-center justify-center rounded-full transition active:opacity-60" style="color: var(--accent-text);">
+                        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
                     </button>
                 </div>
-            </div>
+            </header>
 
             <!-- Calendar Card -->
-            <div class="px-4 pb-2">
-                <div class="bg-white rounded-3xl p-4 shadow-xs border border-gray-200/70">
-                    <!-- Month Title with Expand Chevron and Step buttons -->
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <button onclick="toggleMonthView()" class="flex items-center space-x-1.5 font-bold text-base text-gray-900 hover:opacity-80 transition cursor-pointer">
+            <div class="px-4 pt-3 pb-2">
+                <div class="apple-card px-3 py-3">
+                    <!-- Month Title Toggle + Week/Month Step Arrows -->
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <button onclick="toggleMonthView()" class="min-h-[36px] flex items-center gap-1.5 text-[17px] leading-[22px] font-semibold transition active:opacity-60 cursor-pointer" style="color: var(--label);">
                             <span id="current-month-year"></span>
-                            <svg id="month-chevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                            <svg id="month-chevron" class="w-3.5 h-3.5 transition-transform duration-200" style="color: var(--label-2);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
-                        <div class="flex space-x-1.5">
-                            <button onclick="stepCalendar(-1)" class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                        <div class="flex items-center gap-1">
+                            <button aria-label="Назад" onclick="stepCalendar(-1)" class="w-9 h-9 rounded-full flex items-center justify-center transition active:opacity-60" style="color: var(--label);">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
-                            <button onclick="stepCalendar(1)" class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                            <button aria-label="Вперёд" onclick="stepCalendar(1)" class="w-9 h-9 rounded-full flex items-center justify-center transition active:opacity-60" style="color: var(--label);">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Weekdays Header (always visible when expanded or in grid mode) -->
-                    <div id="weekdays-row" class="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-400 mb-2">
+                    <!-- Static Weekdays Row (Single clean row: ПН–ВС) -->
+                    <div class="grid grid-cols-7 text-center text-[11px] leading-[13px] font-semibold mb-1.5" style="color: var(--label-2);">
                         <div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div>ВС</div>
                     </div>
 
-                    <!-- VIEW 1: Full Month Grid (when expanded) -->
+                    <!-- VIEW 1: Expandable Month Grid -->
                     <div id="month-grid-container" class="hidden">
-                        <div id="calendar-month-grid" class="grid grid-cols-7 gap-y-1.5 text-center text-sm"></div>
+                        <div id="calendar-month-grid" class="grid grid-cols-7 gap-y-1 text-center"></div>
                     </div>
 
-                    <!-- VIEW 2: Horizontal Swipeable Dates Strip (when collapsed) -->
+                    <!-- VIEW 2: Week-by-Week Horizontal Swipe Strip (7 days per snap page) -->
                     <div id="calendar-strip-container">
-                        <div id="calendar-strip" class="flex overflow-x-auto scrollbar-none snap-x snap-mandatory space-x-2 py-1">
-                            <!-- Injected dates -->
-                        </div>
+                        <div id="calendar-strip" class="week-scroller scrollbar-none"></div>
                     </div>
                 </div>
 
                 <!-- Author Filter Bar -->
-                <div id="author-filter-bar" class="flex space-x-2 overflow-x-auto py-2 mt-2 px-1 scrollbar-none"></div>
+                <div id="author-filter-bar" class="flex gap-2 overflow-x-auto pt-3 px-0.5 scrollbar-none"></div>
             </div>
 
-            <!-- Events List Section -->
-            <div class="px-5 py-2 flex-1 flex flex-col">
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <h3 id="selected-date-title" class="font-bold text-gray-900 text-sm"></h3>
-                    <span id="events-count" class="text-xs text-gray-400 font-medium"></span>
+            <!-- Events List Section (Inset Grouped List) -->
+            <div class="px-4 pt-2 pb-6 flex-1 flex flex-col">
+                <div class="flex items-baseline justify-between mb-2 px-2">
+                    <h2 id="selected-date-title" class="text-[13px] leading-[18px] font-normal" style="color: var(--label-2);"></h2>
+                    <span id="events-count" class="text-[13px] leading-[18px] font-normal tabular-nums" style="color: var(--label-2);"></span>
                 </div>
 
-                <div id="events-list" class="space-y-2.5 overflow-y-auto flex-1 pb-6"></div>
+                <div id="events-list" class="flex-1"></div>
             </div>
         </div>
     </div>
 
-    <!-- ADD / EDIT EVENT MODAL -->
-    <div id="add-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-end justify-center">
-        <div class="bg-[#F2F2F7] w-full max-w-md rounded-t-3xl p-6 shadow-2xl animate-in slide-in-from-bottom max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="modal-title" class="font-bold text-xl">Новое событие</h3>
-                <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 bg-gray-200/50 rounded-full p-1.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+    <!-- ADD / EDIT EVENT SHEET -->
+    <div id="add-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end justify-center">
+        <div class="w-full max-w-md rounded-t-[22px] p-5 max-h-[90vh] overflow-y-auto" style="background-color: var(--bg-grouped); padding-bottom: max(24px, env(safe-area-inset-bottom));">
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="closeAddModal()" class="min-h-[44px] px-1 text-[17px] font-normal" style="color: var(--accent-text);">Отмена</button>
+                <h3 id="modal-title" class="text-[17px] font-semibold" style="color: var(--label);">Новое событие</h3>
+                <button type="submit" form="event-form" class="min-h-[44px] px-1 text-[17px] font-semibold" style="color: var(--accent-text);">Сохранить</button>
             </div>
 
-            <form onsubmit="handleSaveEvent(event)" class="space-y-4">
+            <form id="event-form" onsubmit="handleSaveEvent(event)" class="space-y-4">
                 <input type="hidden" id="edit-event-id">
 
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200/60">
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Название</label>
-                    <input type="text" id="event-title" required class="w-full text-base font-medium outline-none placeholder-gray-300">
+                <div class="apple-card px-4 py-3">
+                    <input type="text" id="event-title" required placeholder="Название события" class="w-full text-[17px] leading-[22px] font-normal outline-none bg-transparent" style="color: var(--label);">
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200/60">
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-3">Для кого</label>
-                    <div class="flex bg-gray-100 p-1 rounded-xl">
-                        <button type="button" onclick="setAuthorMode('mine')" id="author-btn-mine" class="flex-1 py-2 rounded-lg text-sm font-semibold transition bg-white shadow-sm text-gray-900">Моё</button>
-                        <button type="button" onclick="setAuthorMode('shared')" id="author-btn-shared" class="flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900">Общее</button>
+                <div>
+                    <div class="text-[13px] leading-[18px] px-2 mb-1.5" style="color: var(--label-2);">Профиль</div>
+                    <div class="p-0.5 rounded-[10px] flex" style="background-color: var(--segment-track);">
+                        <button type="button" onclick="setAuthorMode('mine')" id="author-btn-mine" class="flex-1 min-h-[34px] rounded-[8px] text-[13px] font-semibold transition"></button>
+                        <button type="button" onclick="setAuthorMode('shared')" id="author-btn-shared" class="flex-1 min-h-[34px] rounded-[8px] text-[13px] font-medium transition">Общее</button>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200/60 space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Начало (Дата)</label>
-                            <input type="date" id="event-date" required class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Конец (Дата)</label>
-                            <input type="date" id="event-end-date" required class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium">
+                <div class="apple-card overflow-hidden">
+                    <div class="px-4 py-2.5 apple-hairline-b flex items-center justify-between">
+                        <label for="event-date" class="text-[15px]" style="color: var(--label);">Начало</label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="event-date" required class="text-[15px] outline-none rounded-[8px] px-2.5 py-1.5" style="background-color: var(--fill-2); color: var(--label);">
+                            <input type="time" id="event-time" class="text-[15px] outline-none rounded-[8px] px-2.5 py-1.5 tabular-nums" style="background-color: var(--fill-2); color: var(--accent-text);">
                         </div>
                     </div>
-
-                    <div class="h-px bg-gray-100 w-full"></div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Время начала</label>
-                            <input type="time" id="event-time" class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium text-orange-600">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Время окончания</label>
-                            <input type="time" id="event-end-time" class="w-full text-sm outline-none bg-gray-50 px-2 py-1.5 rounded-lg border border-gray-100 font-medium text-orange-600">
+                    <div class="px-4 py-2.5 flex items-center justify-between">
+                        <label for="event-end-date" class="text-[15px]" style="color: var(--label);">Конец</label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="event-end-date" required class="text-[15px] outline-none rounded-[8px] px-2.5 py-1.5" style="background-color: var(--fill-2); color: var(--label);">
+                            <input type="time" id="event-end-time" class="text-[15px] outline-none rounded-[8px] px-2.5 py-1.5 tabular-nums" style="background-color: var(--fill-2); color: var(--accent-text);">
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200/60">
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-3">Категория</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="setCategory('личное')" class="cat-btn py-2 rounded-xl border-2 border-green-500 bg-green-50 text-green-700 font-semibold text-xs transition" data-cat="личное">Личное</button>
-                        <button type="button" onclick="setCategory('дом')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="дом">Дом</button>
-                        <button type="button" onclick="setCategory('работа')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="работа">Работа</button>
-                        <button type="button" onclick="setCategory('важно')" class="cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-600 font-medium text-xs transition" data-cat="важно">Важно</button>
+                <div>
+                    <div class="text-[13px] leading-[18px] px-2 mb-1.5" style="color: var(--label-2);">Категория</div>
+                    <div class="p-0.5 rounded-[10px] grid grid-cols-4" style="background-color: var(--segment-track);">
+                        <button type="button" onclick="setCategory('личное')" class="cat-btn min-h-[34px] rounded-[8px] text-[13px] transition" data-cat="личное">Личное</button>
+                        <button type="button" onclick="setCategory('дом')" class="cat-btn min-h-[34px] rounded-[8px] text-[13px] transition" data-cat="дом">Дом</button>
+                        <button type="button" onclick="setCategory('работа')" class="cat-btn min-h-[34px] rounded-[8px] text-[13px] transition" data-cat="работа">Работа</button>
+                        <button type="button" onclick="setCategory('важно')" class="cat-btn min-h-[34px] rounded-[8px] text-[13px] transition" data-cat="важно">Важно</button>
                     </div>
                 </div>
 
-                <div id="delete-btn-container" class="hidden">
-                    <button type="button" onclick="deleteCurrentEvent()" class="w-full bg-white text-red-500 border border-red-100 hover:bg-red-50 font-semibold py-3.5 rounded-2xl transition text-sm shadow-sm">Удалить событие</button>
+                <div id="delete-btn-container" class="hidden pt-2">
+                    <button type="button" onclick="deleteCurrentEvent()" class="w-full apple-card min-h-[44px] text-[17px] font-normal transition active:opacity-70" style="color: var(--red-text);">
+                        Удалить событие
+                    </button>
                 </div>
-
-                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl transition shadow-lg shadow-orange-500/30">
-                    Сохранить
-                </button>
             </form>
         </div>
     </div>
 
-    <!-- SETTINGS MODAL -->
-    <div id="settings-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-[#F2F2F7] w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5">
-            <h3 class="font-bold text-xl mb-2">Настройки</h3>
+    <!-- SETTINGS SHEET -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center">
+        <div class="w-full max-w-md sm:max-w-sm rounded-t-[22px] sm:rounded-[22px] p-5 space-y-5" style="background-color: var(--bg-grouped); padding-bottom: max(24px, env(safe-area-inset-bottom));">
+            <div class="flex items-center justify-between">
+                <span class="w-12"></span>
+                <h3 class="text-[17px] font-semibold" style="color: var(--label);">Настройки</h3>
+                <button onclick="closeSettings()" class="min-h-[44px] px-1 text-[17px] font-semibold" style="color: var(--accent-text);">Готово</button>
+            </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-gray-200/60 shadow-xs space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Имя профиля</label>
-                    <input type="text" id="settings-name" onchange="saveProfileSettings()" class="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-100 text-sm font-medium outline-none focus:border-orange-500">
+            <div class="apple-card overflow-hidden">
+                <div class="px-4 py-3 apple-hairline-b flex items-center justify-between gap-3">
+                    <label for="settings-name" class="text-[15px] shrink-0" style="color: var(--label);">Имя</label>
+                    <input type="text" id="settings-name" onchange="saveProfileSettings()" class="w-full text-right text-[15px] bg-transparent outline-none" style="color: var(--label-2);">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Цвет профиля</label>
-                    <div class="flex justify-between px-1" id="settings-color-picker">
-                        <button type="button" onclick="saveProfileColor('blue')" class="w-7 h-7 rounded-full bg-blue-500 transition color-setting-btn" data-color="blue"></button>
-                        <button type="button" onclick="saveProfileColor('pink')" class="w-7 h-7 rounded-full bg-pink-500 transition color-setting-btn" data-color="pink"></button>
-                        <button type="button" onclick="saveProfileColor('green')" class="w-7 h-7 rounded-full bg-green-500 transition color-setting-btn" data-color="green"></button>
-                        <button type="button" onclick="saveProfileColor('orange')" class="w-7 h-7 rounded-full bg-orange-500 transition color-setting-btn" data-color="orange"></button>
-                        <button type="button" onclick="saveProfileColor('purple')" class="w-7 h-7 rounded-full bg-purple-500 transition color-setting-btn" data-color="purple"></button>
-                        <button type="button" onclick="saveProfileColor('teal')" class="w-7 h-7 rounded-full bg-teal-500 transition color-setting-btn" data-color="teal"></button>
+                <div class="px-4 py-3 apple-hairline-b flex items-center justify-between gap-3">
+                    <span class="text-[15px] shrink-0" style="color: var(--label);">Цвет</span>
+                    <div class="flex items-center gap-2.5" id="settings-color-picker">
+                        <button type="button" aria-label="Синий" onclick="saveProfileColor('blue')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="blue" style="background-color: #007aff;"></button>
+                        <button type="button" aria-label="Розовый" onclick="saveProfileColor('pink')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="pink" style="background-color: #ff2d55;"></button>
+                        <button type="button" aria-label="Зелёный" onclick="saveProfileColor('green')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="green" style="background-color: #34c759;"></button>
+                        <button type="button" aria-label="Оранжевый" onclick="saveProfileColor('orange')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="orange" style="background-color: #ff9500;"></button>
+                        <button type="button" aria-label="Фиолетовый" onclick="saveProfileColor('purple')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="purple" style="background-color: #af52de;"></button>
+                        <button type="button" aria-label="Бирюзовый" onclick="saveProfileColor('teal')" class="w-6 h-6 rounded-full transition color-setting-btn" data-color="teal" style="background-color: #30b0c7;"></button>
                     </div>
                 </div>
-                <div class="pt-2">
-                    <span class="text-xs text-gray-400 font-semibold uppercase block mb-1">Код комнаты</span>
-                    <span id="settings-room-code" class="font-mono font-bold text-lg text-orange-500 bg-orange-50 px-3 py-1 rounded-lg"></span>
+                <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <span class="text-[15px]" style="color: var(--label);">Код комнаты</span>
+                    <span id="settings-room-code" class="text-[15px] font-semibold tabular-nums" style="font-family: var(--font-mono); color: var(--label-2);"></span>
                 </div>
             </div>
 
-            <div class="space-y-3 pt-2">
-                <button onclick="logout()" class="w-full bg-white text-red-500 border border-red-100 shadow-sm font-semibold py-3.5 rounded-2xl transition text-sm">
-                    Выйти из комнаты
-                </button>
-                <button onclick="closeSettings()" class="w-full bg-gray-300/50 hover:bg-gray-300 text-gray-800 font-semibold py-3.5 rounded-2xl transition text-sm">
-                    Закрыть
-                </button>
-            </div>
+            <button onclick="logout()" class="w-full apple-card min-h-[44px] text-[17px] font-normal transition active:opacity-70" style="color: var(--red-text);">
+                Выйти из комнаты
+            </button>
         </div>
     </div>
 
@@ -270,31 +421,46 @@
         let events = [];
 
         let selectedDate = new Date();
+        selectedDate.setHours(0, 0, 0, 0);
         let isMonthExpanded = false;
         let selectedCategory = 'личное';
         let authorMode = 'mine';
         let selectedAuthorFilter = null;
         let editingEventId = null;
+        let weekStripBuilt = false;
+        let scrollSyncTimer = null;
 
         let profileName = localStorage.getItem('tsc_name') || 'Я';
         let profileColor = localStorage.getItem('tsc_color') || 'blue';
 
-        const hexMap = {
-            blue: '#007AFF',
-            pink: '#FF2D55',
-            green: '#34C759',
-            orange: '#FF9500',
-            purple: '#AF52DE',
-            teal: '#5AC8FA',
-            shared: '#5856D6'
+        const WEEK_RANGE = 52; // -52 .. +52 weeks
+        const MONTH_NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+        // Accessible colors (>= 4.5:1 contrast for badge text in both light & dark modes)
+        const authorPalette = {
+            blue:   { dot: '#007aff', lightText: '#0062ce', lightBg: 'rgba(0, 122, 255, 0.12)', darkText: '#409cff', darkBg: 'rgba(10, 132, 255, 0.20)' },
+            pink:   { dot: '#ff2d55', lightText: '#cc1238', lightBg: 'rgba(255, 45, 85, 0.12)', darkText: '#ff6482', darkBg: 'rgba(255, 55, 95, 0.20)' },
+            green:  { dot: '#34c759', lightText: '#147a30', lightBg: 'rgba(52, 199, 89, 0.12)', darkText: '#32d74b', darkBg: 'rgba(48, 209, 88, 0.20)' },
+            orange: { dot: '#ff9500', lightText: '#ae5200', lightBg: 'rgba(255, 149, 0, 0.12)', darkText: '#ff9f0a', darkBg: 'rgba(255, 159, 10, 0.20)' },
+            purple: { dot: '#af52de', lightText: '#892ab8', lightBg: 'rgba(175, 82, 222, 0.12)', darkText: '#ce78ff', darkBg: 'rgba(191, 90, 242, 0.20)' },
+            teal:   { dot: '#30b0c7', lightText: '#0e7488', lightBg: 'rgba(48, 176, 199, 0.12)', darkText: '#64d2ff', darkBg: 'rgba(100, 210, 255, 0.20)' },
+            shared: { dot: '#5856d6', lightText: '#4745bd', lightBg: 'rgba(88, 86, 214, 0.12)', darkText: '#8e8cff', darkBg: 'rgba(94, 92, 230, 0.22)' }
         };
 
-        const catColors = {
-            'личное': { hex: '#34C759', tw: 'green' },
-            'дом': { hex: '#FF9500', tw: 'orange' },
-            'работа': { hex: '#007AFF', tw: 'blue' },
-            'важно': { hex: '#FF3B30', tw: 'red' }
-        };
+        function isDarkMode() {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        function getAuthorTheme(authorName, authorColor) {
+            const key = (authorName || '').toLowerCase() === 'общее' ? 'shared' : (authorPalette[authorColor] ? authorColor : 'blue');
+            const p = authorPalette[key];
+            const dark = isDarkMode();
+            return {
+                dot: p.dot,
+                text: dark ? p.darkText : p.lightText,
+                bg: dark ? p.darkBg : p.lightBg
+            };
+        }
 
         function parseEventMeta(ev) {
             let cat = ev.category || 'личное';
@@ -330,6 +496,15 @@
                 }
                 updateColorPickerUI();
 
+                if (window.matchMedia) {
+                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                        if (calendarId) {
+                            renderAuthorFilterBar();
+                            renderEvents();
+                        }
+                    });
+                }
+
                 const savedRoom = localStorage.getItem('tsc_room');
                 const savedId = localStorage.getItem('tsc_id');
 
@@ -355,9 +530,9 @@
         function updateColorPickerUI() {
             document.querySelectorAll('.color-btn').forEach(btn => {
                 if (btn.dataset.color === profileColor) {
-                    btn.classList.add('ring-4', 'ring-orange-300');
+                    btn.style.boxShadow = '0 0 0 2px var(--bg-cell), 0 0 0 4px var(--label)';
                 } else {
-                    btn.classList.remove('ring-4', 'ring-orange-300');
+                    btn.style.boxShadow = 'none';
                 }
             });
         }
@@ -378,7 +553,7 @@
             profileColor = color;
             localStorage.setItem('tsc_color', color);
             document.querySelectorAll('.color-setting-btn').forEach(b => {
-                b.style.outline = b.dataset.color === color ? '3px solid #FF9500' : 'none';
+                b.style.boxShadow = b.dataset.color === color ? '0 0 0 2px var(--bg-cell), 0 0 0 4px var(--label)' : 'none';
             });
             renderEvents();
         }
@@ -432,28 +607,16 @@
 
         async function initApp() {
             showView('calendar-view');
-            const badge = document.getElementById('room-badge');
-            if (badge) badge.textContent = currentRoom;
-
-            // Render calendar and events IMMEDIATELY so UI is fully usable right away
-            renderCalendar();
+            weekStripBuilt = false;
+            renderCalendar(true);
             renderEvents();
 
-            // Scroll to today in week strip
-            setTimeout(() => {
-                const todayStr = formatDate(new Date());
-                const el = document.getElementById(`date-cell-${todayStr}`);
-                if (el) el.scrollIntoView({ inline: 'center' });
-            }, 100);
-
-            // Fetch live data from Supabase in background
             try {
                 await fetchEvents();
             } catch (e) {
                 console.error("fetchEvents error:", e);
             }
 
-            // Realtime updates subscription
             try {
                 db
                     .channel('public:events-' + calendarId)
@@ -476,7 +639,7 @@
 
             if (!error && data) {
                 events = data;
-                renderCalendar();
+                renderCalendar(true);
                 renderAuthorFilterBar();
                 renderEvents();
             }
@@ -498,29 +661,50 @@
             return `${year}-${month}-${day}`;
         }
 
+        function startOfWeekMonday(date) {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            const dayIdx = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+            d.setDate(d.getDate() - dayIdx);
+            return d;
+        }
+
+        function getWeekOffset(date) {
+            const baseWeek = startOfWeekMonday(new Date());
+            const targetWeek = startOfWeekMonday(date);
+            const diffDays = Math.round((targetWeek - baseWeek) / 86400000);
+            return Math.max(-WEEK_RANGE, Math.min(WEEK_RANGE, Math.round(diffDays / 7)));
+        }
+
+        function updateMonthYearTitle(dateObj) {
+            const monthYearEl = document.getElementById('current-month-year');
+            if (!monthYearEl) return;
+            monthYearEl.textContent = `${MONTH_NAMES[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+        }
+
         function selectToday() {
             selectedDate = new Date();
-            renderCalendar();
+            selectedDate.setHours(0, 0, 0, 0);
+            renderCalendar(false);
             renderEvents();
-            if (!isMonthExpanded) {
-                const todayStr = formatDate(selectedDate);
-                const el = document.getElementById(`date-cell-${todayStr}`);
-                if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center' });
-            }
+            scrollToWeekOfDate(selectedDate, true);
         }
 
         function stepCalendar(dir) {
             if (isMonthExpanded) {
-                selectedDate.setMonth(selectedDate.getMonth() + dir);
+                const next = new Date(selectedDate);
+                next.setDate(1);
+                next.setMonth(next.getMonth() + dir);
+                selectedDate = next;
+                renderCalendar(false);
+                renderEvents();
             } else {
-                selectedDate.setDate(selectedDate.getDate() + (dir * 7));
-            }
-            renderCalendar();
-            renderEvents();
-            if (!isMonthExpanded) {
-                const dStr = formatDate(selectedDate);
-                const el = document.getElementById(`date-cell-${dStr}`);
-                if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                const next = new Date(selectedDate);
+                next.setDate(next.getDate() + (dir * 7));
+                selectedDate = next;
+                renderCalendar(false);
+                renderEvents();
+                scrollToWeekOfDate(selectedDate, true);
             }
         }
 
@@ -530,125 +714,181 @@
             if (chevron) {
                 chevron.style.transform = isMonthExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
             }
-            renderCalendar();
+            renderCalendar(true);
+            if (!isMonthExpanded) {
+                scrollToWeekOfDate(selectedDate, false);
+            }
         }
 
-        function renderCalendar() {
+        function buildDayButtonHTML(dStr, dayNum, isSelected, isToday, dayEvents) {
+            let circleClass = 'day-circle';
+            if (isSelected) circleClass += ' is-selected';
+            else if (isToday) circleClass += ' is-today';
+
+            let dotsHTML = '';
+            if (dayEvents.length > 0) {
+                dotsHTML = dayEvents.slice(0, 3).map(ev => {
+                    const meta = parseEventMeta(ev);
+                    const theme = getAuthorTheme(meta.authorName, meta.authorColor);
+                    const color = isSelected ? 'var(--label)' : theme.dot;
+                    return `<span class="day-dot" style="background-color: ${color};"></span>`;
+                }).join('');
+            }
+
+            return `
+                <button type="button" id="date-cell-${dStr}" data-date="${dStr}" onclick="selectDateStr('${dStr}')" class="day-btn">
+                    <span class="${circleClass} tabular-nums">${dayNum}</span>
+                    <span class="day-dots">${dotsHTML}</span>
+                </button>
+            `;
+        }
+
+        function getEventsForDateString(dStr) {
+            return events.filter(e => {
+                if (selectedAuthorFilter && parseEventMeta(e).authorName !== selectedAuthorFilter) {
+                    return false;
+                }
+                const meta = parseEventMeta(e);
+                return e.date <= dStr && (meta.endDate || e.date) >= dStr;
+            });
+        }
+
+        function buildWeekStrip() {
+            const strip = document.getElementById('calendar-strip');
+            if (!strip) return;
+
+            const baseWeek = startOfWeekMonday(new Date());
+            const todayStr = formatDate(new Date());
+            const selectedStr = formatDate(selectedDate);
+
+            let html = '';
+            for (let w = -WEEK_RANGE; w <= WEEK_RANGE; w++) {
+                let weekHTML = '';
+                for (let dIdx = 0; dIdx < 7; dIdx++) {
+                    const d = new Date(baseWeek);
+                    d.setDate(d.getDate() + w * 7 + dIdx);
+                    const dStr = formatDate(d);
+                    const dayEvents = getEventsForDateString(dStr);
+                    weekHTML += buildDayButtonHTML(dStr, d.getDate(), dStr === selectedStr, dStr === todayStr, dayEvents);
+                }
+                html += `<div class="week-page" data-week-offset="${w}">${weekHTML}</div>`;
+            }
+
+            strip.innerHTML = html;
+            weekStripBuilt = true;
+
+            if (!strip.dataset.listenerAttached) {
+                strip.dataset.listenerAttached = '1';
+                strip.addEventListener('scroll', () => {
+                    clearTimeout(scrollSyncTimer);
+                    scrollSyncTimer = setTimeout(() => {
+                        const pageWidth = strip.clientWidth;
+                        if (!pageWidth) return;
+                        const pageIndex = Math.round(strip.scrollLeft / pageWidth);
+                        const weekOffset = pageIndex - WEEK_RANGE;
+                        const visibleWeekStart = new Date(startOfWeekMonday(new Date()));
+                        visibleWeekStart.setDate(visibleWeekStart.getDate() + weekOffset * 7);
+
+                        const currentWeekdayIdx = (selectedDate.getDay() + 6) % 7;
+                        const matchingDay = new Date(visibleWeekStart);
+                        matchingDay.setDate(matchingDay.getDate() + currentWeekdayIdx);
+
+                        if (getWeekOffset(selectedDate) !== weekOffset) {
+                            selectedDate = matchingDay;
+                            updateWeekStripSelection();
+                            updateMonthYearTitle(selectedDate);
+                            renderEvents();
+                        }
+                    }, 90);
+                }, { passive: true });
+            }
+
+            scrollToWeekOfDate(selectedDate, false);
+        }
+
+        function updateWeekStripSelection() {
+            const strip = document.getElementById('calendar-strip');
+            if (!strip) return;
+            const selectedStr = formatDate(selectedDate);
+            const todayStr = formatDate(new Date());
+
+            strip.querySelectorAll('.day-btn').forEach(btn => {
+                const dStr = btn.dataset.date;
+                const circle = btn.querySelector('.day-circle');
+                if (!circle) return;
+                circle.classList.remove('is-selected', 'is-today');
+                if (dStr === selectedStr) {
+                    circle.classList.add('is-selected');
+                } else if (dStr === todayStr) {
+                    circle.classList.add('is-today');
+                }
+            });
+        }
+
+        function scrollToWeekOfDate(dateObj, smooth) {
+            const strip = document.getElementById('calendar-strip');
+            if (!strip) return;
+            const offset = getWeekOffset(dateObj);
+            const pageIndex = offset + WEEK_RANGE;
+            const targetLeft = pageIndex * strip.clientWidth;
+            if (smooth) {
+                strip.scrollTo({ left: targetLeft, behavior: 'smooth' });
+            } else {
+                strip.scrollLeft = targetLeft;
+            }
+        }
+
+        function renderCalendar(rebuildStrip = false) {
             const monthGridContainer = document.getElementById('month-grid-container');
             const stripContainer = document.getElementById('calendar-strip-container');
             const monthGrid = document.getElementById('calendar-month-grid');
-            const strip = document.getElementById('calendar-strip');
-            const monthYearEl = document.getElementById('current-month-year');
 
-            const year = selectedDate.getFullYear();
-            const month = selectedDate.getMonth();
-
-            const formatter = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' });
-            if (monthYearEl) {
-                monthYearEl.textContent = formatter.format(selectedDate).replace(/^./, str => str.toUpperCase());
-            }
+            updateMonthYearTitle(selectedDate);
 
             const todayStr = formatDate(new Date());
             const selectedStr = formatDate(selectedDate);
 
             if (isMonthExpanded) {
-                // Show Month Grid, hide Week Strip
                 if (monthGridContainer) monthGridContainer.classList.remove('hidden');
                 if (stripContainer) stripContainer.classList.add('hidden');
                 if (!monthGrid) return;
 
-                monthGrid.innerHTML = '';
+                const year = selectedDate.getFullYear();
+                const month = selectedDate.getMonth();
                 const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
                 const totalDays = new Date(year, month + 1, 0).getDate();
 
-                // Leading empty slots
+                let html = '';
                 for (let i = 0; i < firstDayIndex; i++) {
-                    monthGrid.innerHTML += `<div></div>`;
+                    html += `<div></div>`;
                 }
-
-                // Month days
                 for (let day = 1; day <= totalDays; day++) {
-                    let dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    let dayEvents = events.filter(e => {
-                        let meta = parseEventMeta(e);
-                        return e.date <= dStr && (meta.endDate || e.date) >= dStr;
-                    });
-                    let isSelected = dStr === selectedStr;
-                    let isToday = dStr === todayStr;
-
-                    let bgClass = isSelected
-                        ? 'bg-gray-900 text-white font-bold shadow-sm'
-                        : (isToday ? 'border border-gray-400 font-semibold text-gray-900 bg-gray-50' : 'text-gray-800 hover:bg-gray-100 font-medium');
-
-                    let dotHtml = dayEvents.length > 0
-                        ? `<div class="w-1.5 h-1.5 rounded-full mx-auto mt-0.5 ${isSelected ? 'bg-white' : 'bg-orange-500'}"></div>`
-                        : `<div class="h-1.5 mt-0.5"></div>`;
-
-                    monthGrid.innerHTML += `
-                        <button onclick="selectDateStr('${dStr}')" class="h-10 w-10 mx-auto rounded-2xl flex flex-col items-center justify-center text-xs transition ${bgClass}">
-                            <span>${day}</span>
-                            ${dotHtml}
-                        </button>
-                    `;
+                    const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const dayEvents = getEventsForDateString(dStr);
+                    html += buildDayButtonHTML(dStr, day, dStr === selectedStr, dStr === todayStr, dayEvents);
                 }
+                monthGrid.innerHTML = html;
             } else {
-                // Show Week Strip, hide Month Grid
                 if (monthGridContainer) monthGridContainer.classList.add('hidden');
                 if (stripContainer) stripContainer.classList.remove('hidden');
-                if (!strip) return;
 
-                // Continuous horizontal scroll from -60 days to +120 days
-                let baseDate = new Date();
-                baseDate.setHours(0,0,0,0);
-
-                let html = '';
-                for(let i = -60; i <= 120; i++) {
-                    let d = new Date(baseDate);
-                    d.setDate(d.getDate() + i);
-                    let dStr = formatDate(d);
-
-                    let dayEvents = events.filter(e => {
-                        let meta = parseEventMeta(e);
-                        return e.date <= dStr && (meta.endDate || e.date) >= dStr;
-                    });
-
-                    let isSelected = dStr === selectedStr;
-                    let isToday = dStr === todayStr;
-
-                    let bgClass = isSelected
-                        ? 'bg-gray-900 text-white shadow-md scale-105'
-                        : (isToday ? 'bg-white border border-gray-300 text-gray-900' : 'bg-white border border-gray-100 text-gray-700 opacity-90');
-
-                    let weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(d).toUpperCase();
-                    let dayNum = d.getDate();
-
-                    let dotHtml = dayEvents.length > 0
-                        ? `<div class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-orange-500'} mt-1.5"></div>`
-                        : `<div class="w-1.5 h-1.5 mt-1.5"></div>`;
-
-                    html += `
-                        <button id="date-cell-${dStr}" onclick="selectDateStr('${dStr}')" class="min-w-[4rem] flex-shrink-0 flex flex-col items-center justify-center py-3 rounded-2xl transition snap-center ${bgClass}">
-                            <span class="text-[11px] font-semibold opacity-60 mb-1">${weekday}</span>
-                            <span class="text-xl ${isSelected || isToday ? 'font-bold' : 'font-medium'}">${dayNum}</span>
-                            ${dotHtml}
-                        </button>
-                    `;
+                if (!weekStripBuilt || rebuildStrip) {
+                    buildWeekStrip();
+                } else {
+                    updateWeekStripSelection();
                 }
-
-                let currentScroll = strip.scrollLeft;
-                strip.innerHTML = html;
-                strip.scrollLeft = currentScroll;
             }
         }
 
         function selectDateStr(dStr) {
             selectedDate = new Date(dStr + 'T00:00:00');
-            renderCalendar();
-            renderEvents();
-            if (!isMonthExpanded) {
-                const el = document.getElementById(`date-cell-${dStr}`);
-                if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            updateMonthYearTitle(selectedDate);
+            if (isMonthExpanded) {
+                renderCalendar(false);
+            } else {
+                updateWeekStripSelection();
             }
+            renderEvents();
         }
 
         function renderAuthorFilterBar() {
@@ -668,15 +908,16 @@
                 return;
             }
 
-            let html = `<button onclick="setAuthorFilter(null)" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${selectedAuthorFilter === null ? 'bg-gray-900 text-white shadow-xs' : 'bg-white text-gray-600 border border-gray-200'}">Все</button>`;
+            const allSelected = selectedAuthorFilter === null;
+            let html = `<button onclick="setAuthorFilter(null)" class="min-h-[32px] px-3.5 py-1 rounded-full text-[13px] font-medium transition shrink-0" style="background-color: ${allSelected ? 'var(--label)' : 'var(--bg-cell)'}; color: ${allSelected ? 'var(--bg-cell)' : 'var(--label)'};">Все</button>`;
 
             authorsMap.forEach((color, author) => {
-                let isSel = selectedAuthorFilter === author;
-                let colHex = author.toLowerCase() === 'общее' ? '#5856D6' : (hexMap[color] || '#007AFF');
+                const isSel = selectedAuthorFilter === author;
+                const theme = getAuthorTheme(author, color);
                 html += `
-                    <button onclick="setAuthorFilter('${author}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center space-x-2 ${isSel ? 'bg-gray-900 text-white shadow-xs' : 'bg-white text-gray-600 border border-gray-200'}">
-                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${colHex}"></span>
-                        <span>${author}</span>
+                    <button onclick="setAuthorFilter('${escapeAttr(author)}')" class="min-h-[32px] px-3.5 py-1 rounded-full text-[13px] font-medium transition flex items-center gap-1.5 shrink-0" style="background-color: ${isSel ? 'var(--label)' : 'var(--bg-cell)'}; color: ${isSel ? 'var(--bg-cell)' : 'var(--label)'};">
+                        <span class="w-2 h-2 rounded-full" style="background-color: ${isSel ? 'var(--bg-cell)' : theme.dot};"></span>
+                        <span>${escapeHtml(author)}</span>
                     </button>
                 `;
             });
@@ -686,6 +927,7 @@
         function setAuthorFilter(author) {
             selectedAuthorFilter = author;
             renderAuthorFilterBar();
+            renderCalendar(true);
             renderEvents();
         }
 
@@ -701,75 +943,74 @@
                 titleEl.textContent = formatter.format(selectedDate).replace(/^./, str => str.toUpperCase());
             }
 
-            let filtered = events.filter(e => {
-                let meta = parseEventMeta(e);
-                return e.date <= selectedStr && (meta.endDate || e.date) >= selectedStr;
-            });
+            let filtered = getEventsForDateString(selectedStr);
 
-            if (selectedAuthorFilter) {
-                filtered = filtered.filter(e => parseEventMeta(e).authorName === selectedAuthorFilter);
-            }
-
-            // Chronological time sort
             filtered.sort((a, b) => {
-                let tA = a.time || '24:00';
-                let tB = b.time || '24:00';
+                let tA = a.time || '00:00';
+                let tB = b.time || '00:00';
                 return tA.localeCompare(tB);
             });
 
             if (countEl) {
-                if (filtered.length === 0) countEl.textContent = `Нет событий`;
-                else if (filtered.length === 1) countEl.textContent = `1 событие`;
-                else if (filtered.length > 1 && filtered.length < 5) countEl.textContent = `${filtered.length} события`;
-                else countEl.textContent = `${filtered.length} событий`;
+                const n = filtered.length;
+                const mod10 = n % 10, mod100 = n % 100;
+                if (n === 0) countEl.textContent = '0 событий';
+                else if (mod10 === 1 && mod100 !== 11) countEl.textContent = `${n} событие`;
+                else if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) countEl.textContent = `${n} события`;
+                else countEl.textContent = `${n} событий`;
             }
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `
-                    <div class="flex flex-col items-center justify-center py-12 text-center bg-white rounded-3xl border border-gray-200/60 shadow-xs mt-2">
-                        <p class="text-gray-400 text-sm mb-4">На этот день ничего не запланировано</p>
-                        <button onclick="openAddModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl transition">Добавить событие</button>
+                    <div class="apple-card py-8 px-4 text-center">
+                        <p class="text-[15px] mb-3" style="color: var(--label-2);">Нет запланированных событий</p>
+                        <button onclick="openAddModal()" class="min-h-[36px] px-4 py-1.5 rounded-[10px] text-[15px] font-medium transition active:opacity-70" style="background-color: var(--fill-2); color: var(--accent-text);">
+                            Добавить событие
+                        </button>
                     </div>
                 `;
                 return;
             }
 
-            listEl.innerHTML = filtered.map(ev => {
+            const rows = filtered.map((ev, idx) => {
                 const meta = parseEventMeta(ev);
-                const isShared = meta.authorName.toLowerCase() === 'общее';
-                const colHex = isShared ? '#5856D6' : (hexMap[meta.authorColor] || '#007AFF');
+                const theme = getAuthorTheme(meta.authorName, meta.authorColor);
+                const borderClass = idx < filtered.length - 1 ? 'apple-hairline-b' : '';
 
-                let displayTime = 'Весь день';
+                let timeHTML = '';
                 if (ev.time && meta.endTime) {
-                    displayTime = `${ev.time} - ${meta.endTime}`;
+                    timeHTML = `<div class="text-[14px] leading-[18px] font-semibold tabular-nums" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div><div class="text-[11px] leading-[14px] tabular-nums" style="font-family: var(--font-mono); color: var(--label-2);">${meta.endTime}</div>`;
                 } else if (ev.time) {
-                    displayTime = ev.time;
+                    timeHTML = `<div class="text-[15px] font-semibold tabular-nums" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div>`;
+                } else {
+                    timeHTML = `<div class="text-[12px] leading-[15px]" style="color: var(--label-2);">Весь день</div>`;
                 }
 
-                let multiDayTag = '';
+                let subParts = [escapeHtml(meta.category.charAt(0).toUpperCase() + meta.category.slice(1))];
                 if (meta.endDate && meta.endDate !== ev.date) {
-                    multiDayTag = `<span class="text-[10px] font-semibold px-2 py-0.5 bg-gray-100 text-gray-500 rounded-md">Многодневное</span>`;
+                    subParts.push(`${formatShortDate(ev.date)} – ${formatShortDate(meta.endDate)}`);
                 }
 
                 return `
-                    <div onclick="openEditModal('${ev.id}')" class="flex items-center justify-between p-4 rounded-3xl bg-white border border-gray-200/70 shadow-xs hover:border-gray-300 transition cursor-pointer">
-                        <div class="flex items-center space-x-4">
-                            <span class="font-mono font-bold text-[13px] w-14 text-gray-900 leading-tight">${displayTime.replace(' - ', '<br><span class="text-gray-400 font-normal">до </span>')}</span>
-                            <div class="w-1 h-8 rounded-full" style="background-color: ${colHex}"></div>
-                            <div class="flex flex-col justify-center">
-                                <h4 class="font-semibold text-[15px] text-gray-900 mb-0.5">${escapeHtml(ev.title)}</h4>
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-xs text-gray-500 capitalize">${escapeHtml(meta.category)}</span>
-                                    ${multiDayTag}
-                                </div>
-                            </div>
+                    <button type="button" onclick="openEditModal('${ev.id}')" class="w-full text-left px-4 py-3 flex items-center gap-3 transition active:opacity-70 ${borderClass}">
+                        <div class="w-[54px] shrink-0">${timeHTML}</div>
+                        <div class="w-[3px] h-7 rounded-full shrink-0" style="background-color: ${theme.dot};"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[17px] leading-[22px] font-normal truncate" style="color: var(--label);">${escapeHtml(ev.title)}</div>
+                            <div class="text-[12px] leading-[16px] truncate" style="color: var(--label-2);">${subParts.join(' • ')}</div>
                         </div>
-                        <div class="flex items-center space-x-3">
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg" style="background-color: ${colHex}15; color: ${colHex}">${escapeHtml(meta.authorName)}</span>
-                        </div>
-                    </div>
+                        <span class="text-[12px] leading-[16px] font-medium px-2 py-0.5 rounded-full shrink-0" style="background-color: ${theme.bg}; color: ${theme.text};">${escapeHtml(meta.authorName)}</span>
+                        <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--label-2);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
                 `;
             }).join('');
+
+            listEl.innerHTML = `<div class="apple-card overflow-hidden">${rows}</div>`;
+        }
+
+        function formatShortDate(dStr) {
+            const d = new Date(dStr + 'T00:00:00');
+            return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(d).replace('.', '');
         }
 
         function openAddModal() {
@@ -818,24 +1059,35 @@
             authorMode = mode;
             const mineBtn = document.getElementById('author-btn-mine');
             const sharedBtn = document.getElementById('author-btn-shared');
+            mineBtn.textContent = profileName;
             if (mode === 'mine') {
-                mineBtn.className = "flex-1 py-2 rounded-lg text-sm font-bold transition bg-white shadow-sm text-gray-900";
-                sharedBtn.className = "flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900";
-                mineBtn.textContent = profileName;
+                mineBtn.style.backgroundColor = 'var(--segment-selected)';
+                mineBtn.style.color = 'var(--label)';
+                mineBtn.style.fontWeight = '600';
+                sharedBtn.style.backgroundColor = 'transparent';
+                sharedBtn.style.color = 'var(--label-2)';
+                sharedBtn.style.fontWeight = '500';
             } else {
-                sharedBtn.className = "flex-1 py-2 rounded-lg text-sm font-bold transition bg-white shadow-sm text-gray-900";
-                mineBtn.className = "flex-1 py-2 rounded-lg text-sm font-medium transition text-gray-500 hover:text-gray-900";
+                sharedBtn.style.backgroundColor = 'var(--segment-selected)';
+                sharedBtn.style.color = 'var(--label)';
+                sharedBtn.style.fontWeight = '600';
+                mineBtn.style.backgroundColor = 'transparent';
+                mineBtn.style.color = 'var(--label-2)';
+                mineBtn.style.fontWeight = '500';
             }
         }
 
         function setCategory(cat) {
             selectedCategory = cat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
-                let c = catColors[btn.dataset.cat];
                 if (btn.dataset.cat === cat) {
-                    btn.className = `cat-btn py-2 rounded-xl border-2 border-${c.tw}-500 bg-${c.tw}-50 text-${c.tw}-700 font-bold text-xs transition`;
+                    btn.style.backgroundColor = 'var(--segment-selected)';
+                    btn.style.color = 'var(--label)';
+                    btn.style.fontWeight = '600';
                 } else {
-                    btn.className = `cat-btn py-2 rounded-xl border-2 border-transparent bg-gray-50 text-gray-500 hover:bg-gray-100 font-medium text-xs transition`;
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--label-2)';
+                    btn.style.fontWeight = '500';
                 }
             });
         }
@@ -844,7 +1096,8 @@
             e.preventDefault();
             const title = document.getElementById('event-title').value.trim();
             const date = document.getElementById('event-date').value;
-            const endDate = document.getElementById('event-end-date').value || date;
+            let endDate = document.getElementById('event-end-date').value || date;
+            if (endDate < date) endDate = date;
             const time = document.getElementById('event-time').value || null;
             const endTime = document.getElementById('event-end-time').value || null;
 
@@ -852,7 +1105,6 @@
 
             const authorName = authorMode === 'shared' ? 'Общее' : profileName;
             const authorColor = authorMode === 'shared' ? 'purple' : profileColor;
-
             const metaCategory = `${selectedCategory}::${authorName}::${authorColor}::${endDate}::${endTime || ''}`;
 
             if (editingEventId) {
@@ -901,7 +1153,11 @@
         }
 
         function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         }
     </script>
 </body>
