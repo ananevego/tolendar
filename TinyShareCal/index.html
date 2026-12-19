@@ -6,8 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TinyShareCal">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+    <meta name="theme-color" content="#f2f2f7">
     <title>TinyShareCal</title>
     <link rel="apple-touch-icon" href="icon.png">
     <link rel="icon" type="image/png" href="icon.png">
@@ -21,7 +20,7 @@
     </script>
     <style>
         :root {
-            color-scheme: light dark;
+            color-scheme: light;
             --bg-grouped: #f2f2f7;
             --bg-cell: #ffffff;
             --label: #000000;
@@ -41,27 +40,6 @@
             --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
             --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-grouped: #000000;
-                --bg-cell: #1c1c1e;
-                --label: #ffffff;
-                --label-2: rgba(235, 235, 245, 0.65);
-                --placeholder: rgba(235, 235, 245, 0.6);
-                --separator: rgba(84, 84, 88, 0.6);
-                --fill-2: rgba(120, 120, 128, 0.24);
-                --segment-track: rgba(118, 118, 128, 0.24);
-                --segment-selected: #636366;
-                --accent: #0a84ff;
-                --accent-fill: #0974df;
-                --accent-text: #3f9eff;
-                --red-text: #ff6961;
-                --red-bg: rgba(255, 69, 58, 0.18);
-                --glass-bg: rgba(18, 18, 20, 0.78);
-                --glass-border: rgba(255, 255, 255, 0.12);
-            }
         }
 
         * {
@@ -448,7 +426,7 @@
         };
 
         function isDarkMode() {
-            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            return false;
         }
 
         function getAuthorTheme(authorName, authorColor) {
@@ -495,15 +473,6 @@
                     nameInputEl.value = profileName === 'Я' ? '' : profileName;
                 }
                 updateColorPickerUI();
-
-                if (window.matchMedia) {
-                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-                        if (calendarId) {
-                            renderAuthorFilterBar();
-                            renderEvents();
-                        }
-                    });
-                }
 
                 const savedRoom = localStorage.getItem('tsc_room');
                 const savedId = localStorage.getItem('tsc_id');
