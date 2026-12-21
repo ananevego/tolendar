@@ -160,6 +160,38 @@
             border-radius: 999px;
         }
 
+        .check-btn {
+            width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .check-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .check-btn:active .check-circle {
+            transform: scale(0.9);
+        }
+
+        .is-done-text {
+            text-decoration: line-through;
+            color: var(--label-2) !important;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * {
                 transition-duration: 0.01ms !important;
@@ -343,6 +375,13 @@
                     </div>
                 </div>
 
+                <div id="edit-done-container" class="hidden apple-card px-4 py-2.5 flex items-center justify-between">
+                    <span class="text-[15px]" style="color: var(--label);">Выполнено</span>
+                    <button type="button" id="edit-done-toggle" role="switch" aria-checked="false" onclick="toggleModalDone()" class="w-[51px] h-[31px] rounded-full p-[2px] transition flex items-center" style="background-color: #e9e9eb;">
+                        <span id="edit-done-knob" class="w-[27px] h-[27px] rounded-full bg-white shadow-sm transition-transform"></span>
+                    </button>
+                </div>
+
                 <div id="delete-btn-container" class="hidden pt-2">
                     <button type="button" onclick="deleteCurrentEvent()" class="w-full apple-card min-h-[44px] text-[17px] font-normal transition active:opacity-70" style="color: var(--red-text);">
                         Удалить событие
@@ -405,6 +444,7 @@
         let authorMode = 'mine';
         let selectedAuthorFilter = null;
         let editingEventId = null;
+        let editingEventDone = false;
         let weekStripBuilt = false;
         let scrollSyncTimer = null;
 
@@ -446,6 +486,7 @@
             let color = ev.author_color || '';
             let endDate = ev.date;
             let endTime = null;
+            let isDone = false;
 
             if (cat.includes('::')) {
                 let parts = cat.split('::');
@@ -454,12 +495,23 @@
                 if (!color && parts[2]) color = parts[2];
                 if (parts[3]) endDate = parts[3];
                 if (parts[4]) endTime = parts[4];
+                if (parts[5] === '1' || parts[5] === 'done') isDone = true;
             }
 
             if (!author) author = 'Я';
             if (!color) color = 'blue';
 
-            return { category: cat, authorName: author, authorColor: color, endDate, endTime };
+            return { category: cat, authorName: author, authorColor: color, endDate, endTime, isDone };
+        }
+
+        function encodeEventMeta(category, authorName, authorColor, endDate, endTime, isDone) {
+            const cleanCat = (category || 'личное').replace(/::/g, ' ').trim();
+            const cleanAuthor = (authorName || 'Я').replace(/::/g, ' ').trim();
+            const cleanColor = (authorColor || 'blue').replace(/::/g, '').trim();
+            const cleanEndDate = endDate || '';
+            const cleanEndTime = endTime || '';
+            const doneFlag = isDone ? '1' : '0';
+            return `${cleanCat}::${cleanAuthor}::${cleanColor}::${cleanEndDate}::${cleanEndTime}::${doneFlag}`;
         }
 
         async function init() {
@@ -700,7 +752,8 @@
                     const meta = parseEventMeta(ev);
                     const theme = getAuthorTheme(meta.authorName, meta.authorColor);
                     const color = isSelected ? 'var(--label)' : theme.dot;
-                    return `<span class="day-dot" style="background-color: ${color};"></span>`;
+                    const opacity = meta.isDone ? '0.4' : '1';
+                    return `<span class="day-dot" style="background-color: ${color}; opacity: ${opacity};"></span>`;
                 }).join('');
             }
 
@@ -945,14 +998,15 @@
                 const meta = parseEventMeta(ev);
                 const theme = getAuthorTheme(meta.authorName, meta.authorColor);
                 const borderClass = idx < filtered.length - 1 ? 'apple-hairline-b' : '';
+                const doneClass = meta.isDone ? 'is-done-text' : '';
 
                 let timeHTML = '';
                 if (ev.time && meta.endTime) {
-                    timeHTML = `<div class="text-[14px] leading-[18px] font-semibold tabular-nums" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div><div class="text-[11px] leading-[14px] tabular-nums" style="font-family: var(--font-mono); color: var(--label-2);">${meta.endTime}</div>`;
+                    timeHTML = `<div class="text-[14px] leading-[18px] font-semibold tabular-nums ${doneClass}" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div><div class="text-[11px] leading-[14px] tabular-nums ${doneClass}" style="font-family: var(--font-mono); color: var(--label-2);">${meta.endTime}</div>`;
                 } else if (ev.time) {
-                    timeHTML = `<div class="text-[15px] font-semibold tabular-nums" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div>`;
+                    timeHTML = `<div class="text-[15px] font-semibold tabular-nums ${doneClass}" style="font-family: var(--font-mono); color: var(--label);">${ev.time}</div>`;
                 } else {
-                    timeHTML = `<div class="text-[12px] leading-[15px]" style="color: var(--label-2);">Весь день</div>`;
+                    timeHTML = `<div class="text-[12px] leading-[15px] ${doneClass}" style="color: var(--label-2);">Весь день</div>`;
                 }
 
                 let subParts = [escapeHtml(meta.category.charAt(0).toUpperCase() + meta.category.slice(1))];
@@ -960,17 +1014,30 @@
                     subParts.push(`${formatShortDate(ev.date)} – ${formatShortDate(meta.endDate)}`);
                 }
 
+                const checkCircleStyle = meta.isDone
+                    ? `background-color: ${theme.dot}; border: 1.5px solid ${theme.dot};`
+                    : `background-color: transparent; border: 1.5px solid ${theme.dot};`;
+
+                const checkIconHTML = meta.isDone
+                    ? `<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`
+                    : '';
+
                 return `
-                    <button type="button" onclick="openEditModal('${ev.id}')" class="w-full text-left px-4 py-3 flex items-center gap-3 transition active:opacity-70 ${borderClass}">
-                        <div class="w-[54px] shrink-0">${timeHTML}</div>
-                        <div class="w-[3px] h-7 rounded-full shrink-0" style="background-color: ${theme.dot};"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="text-[17px] leading-[22px] font-normal truncate" style="color: var(--label);">${escapeHtml(ev.title)}</div>
-                            <div class="text-[12px] leading-[16px] truncate" style="color: var(--label-2);">${subParts.join(' • ')}</div>
-                        </div>
-                        <span class="text-[12px] leading-[16px] font-medium px-2 py-0.5 rounded-full shrink-0" style="background-color: ${theme.bg}; color: ${theme.text};">${escapeHtml(meta.authorName)}</span>
-                        <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--label-2);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
-                    </button>
+                    <div class="w-full flex items-center ${borderClass}">
+                        <button type="button" aria-label="${meta.isDone ? 'Снять отметку о выполнении' : 'Отметить выполненным'}" onclick="toggleEventDone('${ev.id}')" class="check-btn">
+                            <span class="check-circle" style="${checkCircleStyle}">${checkIconHTML}</span>
+                        </button>
+                        <button type="button" onclick="openEditModal('${ev.id}')" class="flex-1 min-w-0 text-left pr-4 py-3 flex items-center gap-3 transition active:opacity-70">
+                            <div class="w-[54px] shrink-0">${timeHTML}</div>
+                            <div class="w-[3px] h-7 rounded-full shrink-0" style="background-color: ${theme.dot}; opacity: ${meta.isDone ? '0.45' : '1'};"></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[17px] leading-[22px] font-normal truncate ${doneClass}" style="color: var(--label);">${escapeHtml(ev.title)}</div>
+                                <div class="text-[12px] leading-[16px] truncate" style="color: var(--label-2);">${subParts.join(' • ')}</div>
+                            </div>
+                            <span class="text-[12px] leading-[16px] font-medium px-2 py-0.5 rounded-full shrink-0" style="background-color: ${theme.bg}; color: ${theme.text}; opacity: ${meta.isDone ? '0.65' : '1'};">${escapeHtml(meta.authorName)}</span>
+                            <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--label-2);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
                 `;
             }).join('');
 
@@ -984,6 +1051,7 @@
 
         function openAddModal() {
             editingEventId = null;
+            editingEventDone = false;
             document.getElementById('modal-title').textContent = 'Новое событие';
             document.getElementById('edit-event-id').value = '';
             document.getElementById('event-title').value = '';
@@ -991,7 +1059,9 @@
             document.getElementById('event-end-date').value = formatDate(selectedDate);
             document.getElementById('event-time').value = '12:00';
             document.getElementById('event-end-time').value = '';
+            document.getElementById('edit-done-container').classList.add('hidden');
             document.getElementById('delete-btn-container').classList.add('hidden');
+            updateModalDoneUI();
             setAuthorMode('mine');
             setCategory('личное');
             document.getElementById('add-modal').classList.remove('hidden');
@@ -1002,6 +1072,7 @@
             if (!ev) return;
             const meta = parseEventMeta(ev);
             editingEventId = id;
+            editingEventDone = meta.isDone;
             document.getElementById('modal-title').textContent = 'Редактировать';
             document.getElementById('edit-event-id').value = id;
             document.getElementById('event-title').value = ev.title;
@@ -1009,7 +1080,9 @@
             document.getElementById('event-end-date').value = meta.endDate || ev.date;
             document.getElementById('event-time').value = ev.time || '';
             document.getElementById('event-end-time').value = meta.endTime || '';
+            document.getElementById('edit-done-container').classList.remove('hidden');
             document.getElementById('delete-btn-container').classList.remove('hidden');
+            updateModalDoneUI();
 
             if (meta.authorName.toLowerCase() === 'общее') {
                 setAuthorMode('shared');
@@ -1018,6 +1091,53 @@
             }
             setCategory(meta.category || 'личное');
             document.getElementById('add-modal').classList.remove('hidden');
+        }
+
+        function toggleModalDone() {
+            editingEventDone = !editingEventDone;
+            updateModalDoneUI();
+        }
+
+        function updateModalDoneUI() {
+            const toggle = document.getElementById('edit-done-toggle');
+            const knob = document.getElementById('edit-done-knob');
+            if (!toggle || !knob) return;
+            toggle.setAttribute('aria-checked', editingEventDone ? 'true' : 'false');
+            toggle.style.backgroundColor = editingEventDone ? '#34c759' : '#e9e9eb';
+            knob.style.transform = editingEventDone ? 'translateX(20px)' : 'translateX(0px)';
+        }
+
+        async function toggleEventDone(id) {
+            const ev = events.find(e => e.id === id);
+            if (!ev) return;
+            const prevCategory = ev.category;
+            const meta = parseEventMeta(ev);
+            const newDone = !meta.isDone;
+            const nextCategory = encodeEventMeta(
+                meta.category,
+                meta.authorName,
+                meta.authorColor,
+                meta.endDate || ev.date,
+                meta.endTime,
+                newDone
+            );
+
+            // Optimistic UI update
+            ev.category = nextCategory;
+            renderCalendar(true);
+            renderEvents();
+
+            const { error } = await db
+                .from('events')
+                .update({ category: nextCategory })
+                .eq('id', id);
+
+            if (error) {
+                ev.category = prevCategory;
+                renderCalendar(true);
+                renderEvents();
+                alert('Ошибка обновления: ' + error.message);
+            }
         }
 
         function closeAddModal() {
@@ -1074,7 +1194,14 @@
 
             const authorName = authorMode === 'shared' ? 'Общее' : profileName;
             const authorColor = authorMode === 'shared' ? 'purple' : profileColor;
-            const metaCategory = `${selectedCategory}::${authorName}::${authorColor}::${endDate}::${endTime || ''}`;
+            const metaCategory = encodeEventMeta(
+                selectedCategory,
+                authorName,
+                authorColor,
+                endDate,
+                endTime,
+                editingEventId ? editingEventDone : false
+            );
 
             if (editingEventId) {
                 let { error } = await db
