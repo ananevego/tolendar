@@ -1,6 +1,6 @@
 {
-  "name": "TinyShareCal",
-  "short_name": "Календарь",
+  "name": "Tolendar",
+  "short_name": "Tolendar",
   "description": "Совместный календарь для двоих с синхронизацией в реальном времени.",
   "start_url": "/",
   "display": "standalone",
